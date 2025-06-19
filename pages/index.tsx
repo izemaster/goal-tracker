@@ -11,6 +11,7 @@ const outfit = Outfit({
 interface Goal {
   id: number;
   name: string;
+  imgUrl?: string;
   targetAmount: number;
   currentAmount: number;
 }
@@ -18,6 +19,7 @@ interface Goal {
 interface SampleGoal {
   id: number;
   name: string;
+  imgUrl?: string;
   defaultAmount: number;
 }
 
@@ -42,14 +44,14 @@ interface ProgressBarProps {
 
 const App = () => {
   const goals : SampleGoal[] = [
-    { id: 1, name: 'Private home', defaultAmount: 30000},
-    { id: 2, name: 'College', defaultAmount: 50000},
-    { id: 3, name: 'Car', defaultAmount: 20000, },
-    { id: 4, name: 'Vacation', defaultAmount: 20003},
-    { id: 5, name: 'Ski resort', defaultAmount: 20000, },
-    { id: 6, name: 'Kindergarten', defaultAmount: 20000, },
-    { id: 7, name: 'Kindergarten', defaultAmount: 20000, },
-    { id: 8, name: 'Kindergarten', defaultAmount: 20000, },
+    { id: 1, name: 'Private home', defaultAmount: 30000, imgUrl: 'https://stmodwenhomes.co.uk/wp-content/uploads/2022/10/ST5F1A1-400x400.jpg.webp' },
+    { id: 2, name: 'College', defaultAmount: 50000, imgUrl: 'https://www.cohoclimate.com/wp-content/uploads/2022/09/colonnade-new-aerial-400x400.jpg' },
+    { id: 3, name: 'Car', defaultAmount: 20000, imgUrl: 'https://mma.prnewswire.com/media/2389477/2024_Lucid_Air_GT_2.jpg' },
+    { id: 4, name: 'Vacation', defaultAmount: 20003, imgUrl: 'https://res.cloudinary.com/enchanting/q_90,f_auto,c_lfill,g_auto,w_400,h_400/enchanting-web/2023/09/shutterstock_1938868960.jpg' },
+    { id: 5, name: 'Ski resort', defaultAmount: 20000, imgUrl: 'https://www.kroeller.at/images/content/2048_mobile_0_0_4000_2667/400X400c/fileadmin/user_upload/Skigebiet-ZillertalArena-WildeKrimml.jpg' },
+    { id: 6, name: 'Kindergarten', defaultAmount: 20000, imgUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfwhDL1_Ppg_bTyBxNpcTPjVJ8qZ3u7y1neg&s'},
+    { id: 7, name: 'Wedding', defaultAmount: 20000, imgUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7cdzi9TB6yNPccfRDJON57IHUjEjQ2D93Aw&s'},
+    { id: 8, name: 'Retirement', defaultAmount: 20000, imgUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYbJDmbYFQreuLeDcDtP-6J2sUtwyorm_dhg&s'},
   ];
 
   const [initSelect, setInitSelect] = useState(false);
@@ -64,11 +66,6 @@ const App = () => {
       setSelectedGoals(JSON.parse(savedGoals));
     }
   }, []);
-
-  useEffect(() => {
-    localStorage.setItem('selectedGoals', JSON.stringify(selectedGoals));
-  }, [selectedGoals]);
-
 
  const handleSelectGoal = (goalId: number) => {
     const goal = goals.find(g => g.id === goalId);
@@ -138,8 +135,8 @@ const App = () => {
     }).format(amount);
   };
 
-  const GoalCard = (props : { selected: boolean, title: string, fromPrice: string, goalId: number}) => {
-    const {selected} = props
+  const GoalCard = (props : { selected: boolean, title: string, fromPrice: string, goalId: number, goalImg: string}) => {
+    const {selected, goalImg} = props
     const handleClick = (goalId :number) => {
       handleSelectGoal(goalId);
     };
@@ -157,7 +154,7 @@ const App = () => {
     >
       <div className="rounded-xl overflow-hidden w-full mb-4">
         <img
-          src="https://onekindesign.com/wp-content/uploads/2021/05/Modern-Split-level-House-Renovation-SMPL-Design-Studio-06-1-Kindesign.jpg"
+          src={goalImg}
           alt=""
           className="object-cover w-full h-auto"
         />
@@ -178,7 +175,7 @@ const App = () => {
     );
   }
 
-  const GoalCardProgress = (props : {current: number, target:number, title:string}) => {
+  const GoalCardProgress = (props : {current: number, target:number, title:string, goalImg: string}) => {
     
     const [selected, setSelected] = useState(false);
     return (
@@ -198,7 +195,7 @@ const App = () => {
         <div className="grid grid-cols-[3fr_9fr_1fr] gap-4 mb-2">
           <div className='w-[80px] rounded-xl overflow-hidden '>
             <img
-              src="https://stmodwenhomes.co.uk/wp-content/uploads/2022/10/ST5F1A1-400x400.jpg.webp"
+              src={props.goalImg}
               alt=""
               className="object-cover h-auto"
             />
@@ -498,6 +495,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
               goalId={goal.id}
               selected={selectedGoals.some(g => g.id === goal.id)}
               title={goal.name}
+              goalImg={goal.imgUrl || 'https://via.placeholder.com/150'}
               fromPrice={formatCurrency(goal.defaultAmount)}
             />
           ))}
@@ -581,11 +579,12 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           <span>Goals</span>
           <FaSlidersH/>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-8">
         {selectedGoals.map(goal => (
           <GoalCardProgress
             key={goal.id}
             title={goal.name}
+            goalImg={goal.imgUrl || 'https://via.placeholder.com/150'}
             current={goal.currentAmount}
             target={goal.targetAmount}
           />
