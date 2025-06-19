@@ -1,8 +1,6 @@
-import { ST } from 'next/dist/shared/lib/utils';
 import { useState, useEffect, ReactNode } from 'react';
 import { FaPlus, FaMinus, FaArrowLeft, FaSearch, FaSlidersH, FaChevronRight } from 'react-icons/fa';
 import { Outfit } from 'next/font/google';
-import { Head } from 'react-day-picker';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -90,12 +88,16 @@ const App = () => {
     if (data.type === 'income') {
       setIncome(prev => [...prev, { amount: data.amount, date }]);
     } else {
-      setSavings(prev => [...prev, { goalId: data.goalId, amount: data.amount, date }]);
-      let goal = selectedGoals.find(g => g.id === data.goalId);
-      if (goal) {
-        goal = { ...goal, currentAmount: goal.currentAmount + data.amount };
-        setSelectedGoals(prev => prev.map(g => (g.id === goal.id ? goal : g)));
-          }
+      if (data.goalId !== null) {
+        if (data.goalId !== null) {
+          setSavings(prev => [...prev, { goalId: data.goalId as number, amount: data.amount, date }]);
+        }
+        const goal = selectedGoals.find(g => g.id === data.goalId);
+        if (goal) {
+          const updatedGoal = { ...goal, currentAmount: goal.currentAmount + data.amount };
+          setSelectedGoals(prev => prev.map(g => (g.id === updatedGoal.id ? updatedGoal : g)));
+        }
+      }
       setModalOpen(false);
     };
   }
@@ -386,15 +388,15 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-white rounded-xl p-6 w-full max-w-xs shadow-lg">
-        <h2 className="text-lg font-bold mb-4 text-black">Add Entry</h2>
+      <div className="bg-[#302f33] rounded-xl p-6 w-full max-w-xs shadow-lg">
+        <h2 className="text-lg font-bold mb-4 text-white">Add Entry</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-black">Type</label>
+            <label className="block text-sm font-medium mb-1 text-white">Type</label>
             <select
               value={type}
               onChange={e => setType(e.target.value as 'income' | 'saving')}
-              className="w-full rounded-md border px-2 py-1"
+              className="w-full rounded-md border px-2 py-1 text-black"
             >
               <option value="income">Income</option>
               <option value="saving">Saving</option>
@@ -403,10 +405,10 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           {
             type === 'saving' && (
               <div>
-                <label className="block text-sm font-medium mb-1 text-black">Goal</label>
+                <label className="block text-sm font-medium mb-1 text-white">Goal</label>
                 <select
                   onChange={e => setGoalId(Number(e.target.value))}
-                  className="w-full rounded-md border px-2 py-1"
+                  className="w-full rounded-md border px-2 py-1 text-black"
                 >
                   <option value="">Select Goal</option>
                   {selectedGoals.map(goal => (
@@ -419,23 +421,23 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
             )
           }
           <div>
-            <label className="block text-sm font-medium mb-1 text-black">Amount</label>
+            <label className="block text-sm font-medium mb-1 text-white">Amount</label>
             <input
               type="number"
               value={amount}
               onChange={e => setAmount(e.target.value)}
-              className="w-full rounded-md border px-2 py-1"
+              className="w-full rounded-md border px-2 py-1 text-black"
               min="0"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-black">Date</label>
+            <label className="block text-sm font-medium mb-1 text-white">Date</label>
             <input
               type="date"
               value={date}
               onChange={e => setDate(e.target.value)}
-              className="w-full rounded-md border px-2 py-1"
+              className="w-full rounded-md border px-2 py-1 text-black"
               required
             />
           </div>
