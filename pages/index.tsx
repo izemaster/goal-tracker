@@ -1,5 +1,5 @@
 import { ST } from 'next/dist/shared/lib/utils';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ReactNode } from 'react';
 import { FaPlus, FaMinus, FaArrowLeft, FaSearch, FaSlidersH, FaChevronRight } from 'react-icons/fa';
 import { Outfit } from 'next/font/google';
 import { Head } from 'react-day-picker';
@@ -43,8 +43,8 @@ interface ProgressBarProps {
 }
 
 const App = () => {
-  const [goals, setGoals] = useState<SampleGoal[]>([
-    { id: 1, name: 'Private home', defaultAmount: 3000},
+  const goals : SampleGoal[] = [
+    { id: 1, name: 'Private home', defaultAmount: 30000},
     { id: 2, name: 'College', defaultAmount: 50000},
     { id: 3, name: 'Car', defaultAmount: 20000, },
     { id: 4, name: 'Vacation', defaultAmount: 20003},
@@ -52,32 +52,25 @@ const App = () => {
     { id: 6, name: 'Kindergarten', defaultAmount: 20000, },
     { id: 7, name: 'Kindergarten', defaultAmount: 20000, },
     { id: 8, name: 'Kindergarten', defaultAmount: 20000, },
-  ]);
+  ];
 
-  const [route, setRoute] = useState<'home' | 'track' | 'select'>('home');
   const [initSelect, setInitSelect] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const navigate = (to: 'home' | 'track' | 'select') => setRoute(to);
-
-
   const [selectedGoals, setSelectedGoals] = useState<Goal[]>([]);
   const [income, setIncome] = useState<Income[]>([]);
-
-   const [savings, setSavings] = useState<Saving[]>([]);
-
-  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [savings, setSavings] = useState<Saving[]>([]);
 
   useEffect(() => {
-    const savedGoals = localStorage.getItem('goals');
+    const savedGoals = localStorage.getItem('selectedGoals');
     if (savedGoals) {
-      setGoals(JSON.parse(savedGoals));
+      setSelectedGoals(JSON.parse(savedGoals));
     }
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('goals', JSON.stringify(goals));
-  }, [goals]);
+    localStorage.setItem('selectedGoals', JSON.stringify(selectedGoals));
+  }, [selectedGoals]);
+
 
  const handleSelectGoal = (goalId: number) => {
     const goal = goals.find(g => g.id === goalId);
@@ -92,15 +85,20 @@ const App = () => {
     }
   };
 
-  const handleModalSubmit = (data: { type: 'income' | 'saving'; amount: number; date: string; goalId: number }) => {
+  const handleModalSubmit = (data: { type: 'income' | 'saving'; amount: number; date: string; goalId: number|null }) => {
     const date = new Date(data.date);
     if (data.type === 'income') {
       setIncome(prev => [...prev, { amount: data.amount, date }]);
     } else {
       setSavings(prev => [...prev, { goalId: data.goalId, amount: data.amount, date }]);
+      let goal = selectedGoals.find(g => g.id === data.goalId);
+      if (goal) {
+        goal = { ...goal, currentAmount: goal.currentAmount + data.amount };
+        setSelectedGoals(prev => prev.map(g => (g.id === goal.id ? goal : g)));
           }
-    setModalOpen(false);
-  };
+      setModalOpen(false);
+    };
+  }
 
   const getMonthlyIncome = () => {
     const monthly: { [key: string]: number } = {};
@@ -129,21 +127,6 @@ const App = () => {
   const handleContinue = () => {
     setInitSelect(false);
   }
-  const handleAddProgress = (id: number, amount: number) => {
-    setGoals(prev => prev.map(goal =>
-      goal.id === id
-        ? { ...goal, currentAmount: goal.currentAmount + amount }
-        : goal
-    ));
-  };
-
-  const calculateProgress = (goal: Goal) => {
-    return (goal.currentAmount / goal.targetAmount) * 100;
-  };
-
-  const calculateRemaining = (goal: Goal) => {
-    return goal.targetAmount - goal.currentAmount;
-  };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -153,7 +136,7 @@ const App = () => {
     }).format(amount);
   };
 
-  const GoalCard = (props) => {
+  const GoalCard = (props : { selected: boolean, title: string, fromPrice: string, goalId: number}) => {
     const {selected} = props
     const handleClick = (goalId :number) => {
       handleSelectGoal(goalId);
@@ -193,7 +176,8 @@ const App = () => {
     );
   }
 
-  const GoalCardProgress = (props) => {
+  const GoalCardProgress = (props : {current: number, target:number, title:string}) => {
+    
     const [selected, setSelected] = useState(false);
     return (
       <div className={`${selected ? 'border-2 border-[#c7e0af]' : 'border-2 border-transparent'} rounded-xl w-[350px] my-2`}>
@@ -226,12 +210,12 @@ const App = () => {
           </div>
         </div>
         <ProgressBar
-          percentage={props.current ? (props.current / props.target) * 100 : 0  }
+          percentage={props.current ? (props.current / props.target)  * 100 : 0}
           heightClass="h-2"
         />
         <div className={`flex w-full items-center justify-between ${selected ? 'text-black' : 'text-white'}`}>
-          <span>{props.current}</span>
-          <span>{props.target}</span>
+          <span>{formatCurrency(props.current)}</span>
+          <span>{formatCurrency(props.target)}</span>
         </div>
       </div>
     </div>
@@ -283,12 +267,12 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   </div>
 )
 
-  const Header = (props) => {
+  const Header = (props: {onBack?: () => void, children?: ReactNode }) => {
     return (
       <header className="text-center mb-12">
         <div className='flex flex-row justify-between items-center mb-6'>
           <div className="flex justify-left items-center gap-3 mb-3 bg-black">
-            <FaArrowLeft/>
+            <FaArrowLeft onClick={props.onBack}/>
             Back
           </div>
           <div>
@@ -300,7 +284,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     );
   }
   
-  const Button = (props) => {
+  const Button = (props: {onClick : () => void, title: string}) => {
     return(
       <button
         onClick={props.onClick}
@@ -311,7 +295,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     )
   }
 
-  const IconButton = (props) => {
+  const IconButton = (props: {onClick?: () => void , children : ReactNode}) => {
     return(
       <button
         onClick={props.onClick}
@@ -322,7 +306,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     )
   }
 
-  const SearchButton = (props) => {
+  const SearchButton = () => {
     return(
       <IconButton>
         <FaSearch/>
@@ -330,7 +314,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     )
   }
 
-  const ImageCard = (props) => {
+  const ImageCard = (props : {src: string, alt?:string, className: string}) => {
     return (
       <div className={`inline-block rounded-2xl max-w-[200px] border-white border ${props.className || ''}`}>
         <div className="rounded-2xl border-black border-4">
@@ -344,7 +328,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     );
   }
 
-  const PlusButton = (props) => {
+  const PlusButton = () => {
     return(
       <IconButton onClick={() => setModalOpen(true)}>
         <FaPlus/>
@@ -391,7 +375,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || !date) return;
-    onSubmit({ type, amount: Number(amount), date });
+    onSubmit({ type, amount: Number(amount), date, goalId });
     setAmount('');
     setDate('');
     setType('income');
@@ -479,7 +463,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   const HomeScreen = () => {
     return (
       <>
-        <Header/>
+        <Header />
         <StackedCards/>
         <div>
           <h1 className="text-4xl font-bold text-center text-white mb-6"><q>How soon can I buy a ...?</q></h1>
@@ -496,7 +480,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   const SelectScreen = () => {
     return (
       <>
-      <Header>
+      <Header onBack={() => {setInitSelect(false); setSelectedGoals([])}}>
         <SearchButton/>
       </Header>
         <div className='flex flex-col items-start'>
@@ -516,9 +500,12 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
             />
           ))}
         </div>
-        <div className='max-w-[400px] mx-auto mb-8'>
-          <Button title="Continue" onClick={handleContinue}/>
-        </div>
+        { selectedGoals.length > 0 && (
+          <div className='max-w-[400px] mx-auto mb-8'>
+            <Button title="Continue" onClick={handleContinue}/>
+          </div>)
+        }
+        
       </>
     )
   }
@@ -567,7 +554,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     return (
       <>
       <ModalForm isOpen={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleModalSubmit}></ModalForm>
-      <Header>
+      <Header onBack={() => setInitSelect(true)}>
         <PlusButton/>
       </Header>
       <div>
@@ -597,8 +584,8 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           <GoalCardProgress
             key={goal.id}
             title={goal.name}
-            current={formatCurrency(goal.currentAmount)}
-            target={formatCurrency(goal.targetAmount)}
+            current={goal.currentAmount}
+            target={goal.targetAmount}
           />
         ))}
       </div>
