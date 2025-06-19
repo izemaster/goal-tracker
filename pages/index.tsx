@@ -59,17 +59,22 @@ const App = () => {
 
 
   const [selectedGoals, setSelectedGoals] = useState<Goal[]>([]);
+  const [income, setIncome] = useState<Income[]>([
+    { amount: 1200, date: new Date('2025-01-10') },
+    { amount: 1500, date: new Date('2025-01-25') },
+    { amount: 1300, date: new Date('2025-02-12') },
+    { amount: 1400, date: new Date('2025-03-05') },
+    { amount: 1600, date: new Date('2025-03-20') },
+    // Add more sample data as needed
+  ]);
 
-  const [savings, setSavings] = useState([{
-    date: new Date(),
-    amount: 10000,
-  }]);
-
-  const [newGoal, setNewGoal] = useState<Goal>({
-    name: '',
-    targetAmount: '',
-    currentAmount: '',
-  });
+   const [savings, setSavings] = useState<Saving[]>([
+    { amount: 400, date: new Date('2025-01-15') },
+    { amount: 600, date: new Date('2025-01-28') },
+    { amount: 500, date: new Date('2025-02-20') },
+    { amount: 800, date: new Date('2025-03-10') },
+    { amount: 700, date: new Date('2025-03-22') },
+  ]);
 
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
 
@@ -97,6 +102,33 @@ const App = () => {
     }
   };
 
+  const getMonthlyIncome = () => {
+    const monthly: { [key: string]: number } = {};
+    income.forEach((inc) => {
+      const key = `${inc.date.getFullYear()}-${String(inc.date.getMonth() + 1).padStart(2, '0')}`;
+      monthly[key] = (monthly[key] || 0) + inc.amount;
+    });
+    return monthly;
+  };
+
+  const getMonthlySavings = () => {
+    const monthly: { [key: string]: number } = {};
+    savings.forEach((sav) => {
+      const key = `${sav.date.getFullYear()}-${String(sav.date.getMonth() + 1).padStart(2, '0')}`;
+      monthly[key] = (monthly[key] || 0) + sav.amount;
+    });
+    return monthly;
+  };
+
+  const getMonthLabel = (key: string) => {
+      const [year, month] = key.split('-');
+      const date = new Date(Number(year), Number(month) - 1);
+      return date.toLocaleString('en-US', { month: 'short' });
+    };
+
+  const handleContinue = () => {
+    setRoute('track');
+  }
   const handleAddProgress = (id: number, amount: number) => {
     setGoals(prev => prev.map(goal =>
       goal.id === id
@@ -122,10 +154,13 @@ const App = () => {
   };
 
   const GoalCard = (props) => {
-    const [selected, setSelected] = useState(false);
+    const {selected} = props
+    const handleClick = (goalId :number) => {
+      handleSelectGoal(goalId);
+    };
     return (
       <div
-      onClick={() => setSelected(!selected)}
+      
       className={`
         
         ${selected ? 'bg-[#c7e0af]' : 'bg-[#302f33]'}
@@ -148,11 +183,7 @@ const App = () => {
           <p className="text-slate-500">from {props.fromPrice}</p>
         </div>
         <button
-          onClick={e => {
-            e.stopPropagation()
-            setSelected(!selected)
-            handleSelectGoal(props.id)
-          }}
+          onClick={() => handleClick(props.goalId)}
           className="p-2 bg-white text-black rounded-lg transition-colors"
         >
           {selected ? <FaMinus /> : <FaPlus />}
@@ -225,12 +256,12 @@ const App = () => {
     </div>
   );
 
-  interface MonthBarProps {
-  month: string
-  percentage: number   // 0–100
-}
+   interface MonthBarProps {
+    month: string;
+    percentage: number;
+  }
 
-const MonthBar: React.FC<MonthBarProps> = ({ month, percentage }) => (
+const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   <div className="w-24 bg-gray-900 rounded-2xl overflow-hidden">
     <div
       className="h-12 pl-2 pt-2 flex text-white text-sm font-semibold"
@@ -239,7 +270,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage }) => (
           'repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0px, rgba(255,255,255,0.1) 1px, transparent 1px, transparent 8px)',
       }}
     >
-      {month}
+      {getMonthLabel(month) + '.'}
     </div>
     <div className="h-36 bg-[#302f33] relative rounded-t-xl">
       <div
@@ -372,13 +403,15 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage }) => (
           {goals.map(goal => (
             <GoalCard
               key={goal.id}
+              goalId={goal.id}
+              selected={selectedGoals.some(g => g.id === goal.id)}
               title={goal.name}
               fromPrice={formatCurrency(goal.defaultAmount)}
             />
           ))}
         </div>
         <div className='max-w-[400px] mx-auto mb-8'>
-          <Button title="Continue" onClick={() => props.navigate('track')}/>
+          <Button title="Continue" onClick={handleContinue}/>
         </div>
       </>
     )
@@ -417,29 +450,40 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage }) => (
   }
 
   const TrackScreen = () => {
+    const monthlyIncome = getMonthlyIncome();
+    const monthlySavings = getMonthlySavings();
+
+    // Example: months to show (could be dynamic)
+    const months = Array.from(
+      new Set([...Object.keys(monthlyIncome), ...Object.keys(monthlySavings)])
+    ).sort();
+
     return (
       <>
       <div>
         <Summary/>
       </div>
-      <div>
-        {
-          savings.map((saving, index) => (
-            <div key={index} className="flex items-center justify-between mb-4">
-             <MonthBar
-              month={saving.date.toLocaleString('en', { month: 'long' })}
-              percentage={60}/>
-            </div>
-          ))
-        }
-       
+      <div className='flex flex-row gap-2'>
+        
+        {months.map((monthKey) => {
+          const totalIncome = monthlyIncome[monthKey] || 0;
+          const totalSavings = monthlySavings[monthKey] || 0;
+          const percentage = totalIncome > 0 ? Math.round((totalSavings / totalIncome) * 100) : 0;
+          return (
+            <MonthBar
+              key={monthKey}
+              month={monthKey}
+              percentage={percentage}
+            />
+          );
+        })}
       </div>
         <div className='flex flex-row justify-between items-center mb-6'>
           <span>Goals</span>
           <FaSlidersH/>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        {goals.map(goal => (
+        {selectedGoals.map(goal => (
           <GoalCardProgress
             key={goal.id}
             title={goal.name}
@@ -456,6 +500,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage }) => (
   return (
     
     <div className={`min-h-screen bg-black from-slate-50 to-slate-100 p-6 ${outfit.variable} font-sans`}>
+      {JSON.stringify(selectedGoals)}
       <Header>
         {route === 'track' && <PlusButton/>}
         {route === 'select' && <SearchButton/>}  
