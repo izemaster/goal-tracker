@@ -2,6 +2,7 @@ import { ST } from 'next/dist/shared/lib/utils';
 import { useState, useEffect } from 'react';
 import { FaPlus, FaMinus, FaArrowLeft, FaSearch, FaSlidersH, FaChevronRight } from 'react-icons/fa';
 import { Outfit } from 'next/font/google';
+import { Head } from 'react-day-picker';
 
 const outfit = Outfit({
   subsets: ['latin'],
@@ -24,7 +25,7 @@ interface SampleGoal {
 
 
 interface Saving {
-  goal: Goal
+  goalId: number
   amount: number;
   date: Date;
 }
@@ -54,27 +55,16 @@ const App = () => {
   ]);
 
   const [route, setRoute] = useState<'home' | 'track' | 'select'>('home');
+  const [initSelect, setInitSelect] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const navigate = (to: 'home' | 'track' | 'select') => setRoute(to);
 
 
   const [selectedGoals, setSelectedGoals] = useState<Goal[]>([]);
-  const [income, setIncome] = useState<Income[]>([
-    { amount: 1200, date: new Date('2025-01-10') },
-    { amount: 1500, date: new Date('2025-01-25') },
-    { amount: 1300, date: new Date('2025-02-12') },
-    { amount: 1400, date: new Date('2025-03-05') },
-    { amount: 1600, date: new Date('2025-03-20') },
-    // Add more sample data as needed
-  ]);
+  const [income, setIncome] = useState<Income[]>([]);
 
-   const [savings, setSavings] = useState<Saving[]>([
-    { amount: 400, date: new Date('2025-01-15') },
-    { amount: 600, date: new Date('2025-01-28') },
-    { amount: 500, date: new Date('2025-02-20') },
-    { amount: 800, date: new Date('2025-03-10') },
-    { amount: 700, date: new Date('2025-03-22') },
-  ]);
+   const [savings, setSavings] = useState<Saving[]>([]);
 
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
 
@@ -96,10 +86,20 @@ const App = () => {
         if (prev.some(g => g.id === goalId)) {
           return prev.filter(g => g.id !== goalId);
         } else {
-          return [...prev, { ...goal, targetAmount: goal.defaultAmount }];
+          return [...prev, { ...goal, currentAmount: 0, targetAmount: goal.defaultAmount }];
         }
       });
     }
+  };
+
+  const handleModalSubmit = (data: { type: 'income' | 'saving'; amount: number; date: string; goalId: number }) => {
+    const date = new Date(data.date);
+    if (data.type === 'income') {
+      setIncome(prev => [...prev, { amount: data.amount, date }]);
+    } else {
+      setSavings(prev => [...prev, { goalId: data.goalId, amount: data.amount, date }]);
+          }
+    setModalOpen(false);
   };
 
   const getMonthlyIncome = () => {
@@ -127,7 +127,7 @@ const App = () => {
     };
 
   const handleContinue = () => {
-    setRoute('track');
+    setInitSelect(false);
   }
   const handleAddProgress = (id: number, amount: number) => {
     setGoals(prev => prev.map(goal =>
@@ -226,12 +226,12 @@ const App = () => {
           </div>
         </div>
         <ProgressBar
-          percentage={10}
+          percentage={props.current ? (props.current / props.target) * 100 : 0  }
           heightClass="h-2"
         />
         <div className={`flex w-full items-center justify-between ${selected ? 'text-black' : 'text-white'}`}>
-          <span>{props.fromPrice}</span>
-          <span>{props.fromPrice}</span>
+          <span>{props.current}</span>
+          <span>{props.target}</span>
         </div>
       </div>
     </div>
@@ -346,7 +346,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
   const PlusButton = (props) => {
     return(
-      <IconButton>
+      <IconButton onClick={() => setModalOpen(true)}>
         <FaPlus/>
       </IconButton>
     )
@@ -373,10 +373,113 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           </div>
     )
   }
+
+  const ModalForm = ({
+  isOpen,
+  onClose,
+  onSubmit,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onSubmit: (data: { type: 'income' | 'saving'; amount: number; date: string; goalId:number | null }) => void;
+}) => {
+  const [type, setType] = useState<'income' | 'saving'>('income');
+  const [amount, setAmount] = useState('');
+  const [goalId, setGoalId] = useState<number | null>(null);
+  const [date, setDate] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!amount || !date) return;
+    onSubmit({ type, amount: Number(amount), date });
+    setAmount('');
+    setDate('');
+    setType('income');
+    onClose();
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+      <div className="bg-white rounded-xl p-6 w-full max-w-xs shadow-lg">
+        <h2 className="text-lg font-bold mb-4 text-black">Add Entry</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-1 text-black">Type</label>
+            <select
+              value={type}
+              onChange={e => setType(e.target.value as 'income' | 'saving')}
+              className="w-full rounded-md border px-2 py-1"
+            >
+              <option value="income">Income</option>
+              <option value="saving">Saving</option>
+            </select>
+          </div>
+          {
+            type === 'saving' && (
+              <div>
+                <label className="block text-sm font-medium mb-1 text-black">Goal</label>
+                <select
+                  onChange={e => setGoalId(Number(e.target.value))}
+                  className="w-full rounded-md border px-2 py-1"
+                >
+                  <option value="">Select Goal</option>
+                  {selectedGoals.map(goal => (
+                    <option key={goal.id} value={goal.id}>
+                      {goal.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )
+          }
+          <div>
+            <label className="block text-sm font-medium mb-1 text-black">Amount</label>
+            <input
+              type="number"
+              value={amount}
+              onChange={e => setAmount(e.target.value)}
+              className="w-full rounded-md border px-2 py-1"
+              min="0"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-1 text-black">Date</label>
+            <input
+              type="date"
+              value={date}
+              onChange={e => setDate(e.target.value)}
+              className="w-full rounded-md border px-2 py-1"
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-1 rounded-full bg-gray-200 text-black"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-3 py-1 rounded-full bg-[#bfa1e7] text-black font-bold"
+            >
+              Add
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
  
-  const HomeScreen = (props: {navigate: (to: string) => void}) => {
+  const HomeScreen = () => {
     return (
       <>
+        <Header/>
         <StackedCards/>
         <div>
           <h1 className="text-4xl font-bold text-center text-white mb-6"><q>How soon can I buy a ...?</q></h1>
@@ -384,15 +487,18 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           
         </div>
         <div className='max-w-[400px] mx-auto mb-8'>
-          <Button title="Analyze" onClick={() => props.navigate('select')}/>
+          <Button title="Analyze" onClick={() => setInitSelect(true)}/>
         </div>
       </>
     )
   }
 
-  const SelectScreen = (props: {navigate: (to: string) => void}) => {
+  const SelectScreen = () => {
     return (
       <>
+      <Header>
+        <SearchButton/>
+      </Header>
         <div className='flex flex-col items-start'>
           <h2 className="text-4xl font-bold text-center text-white mb-6">Select your goals</h2>
           <p className="text-lg text-slate-300 mb-8">
@@ -460,6 +566,10 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
     return (
       <>
+      <ModalForm isOpen={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleModalSubmit}></ModalForm>
+      <Header>
+        <PlusButton/>
+      </Header>
       <div>
         <Summary/>
       </div>
@@ -487,7 +597,8 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           <GoalCardProgress
             key={goal.id}
             title={goal.name}
-            fromPrice={formatCurrency(goal.defaultAmount)}
+            current={formatCurrency(goal.currentAmount)}
+            target={formatCurrency(goal.targetAmount)}
           />
         ))}
       </div>
@@ -500,15 +611,9 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
   return (
     
     <div className={`min-h-screen bg-black from-slate-50 to-slate-100 p-6 ${outfit.variable} font-sans`}>
-      {JSON.stringify(selectedGoals)}
-      <Header>
-        {route === 'track' && <PlusButton/>}
-        {route === 'select' && <SearchButton/>}  
-      </Header>
-      {route === 'home' && <HomeScreen navigate={navigate} />}
-      {route === 'track' && <TrackScreen navigate={navigate} />}
-      {route === 'select' && <SelectScreen navigate={navigate} />}
-
+      {initSelect && <SelectScreen />}
+      {selectedGoals.length > 0 && !initSelect && <TrackScreen/>}
+      {selectedGoals.length == 0 && !initSelect  && <HomeScreen/>}
     </div>
   );
 };
