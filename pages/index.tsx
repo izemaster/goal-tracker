@@ -523,7 +523,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
         </div>
         <div className="flex items-center space-x-1">
           <span className="inline-block w-2 h-2 bg-purple-400 rounded-full" />
-          <span className="text-sm dark:text-text-white text-black">Saving</span>
+          <span className="text-sm dark:text-white text-black">Saving</span>
         </div>
       </div>
     </div>
