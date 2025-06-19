@@ -148,7 +148,7 @@ const App = () => {
       
       className={`
         
-        ${selected ? 'bg-[#c7e0af]' : 'bg-[#302f33]'}
+        ${selected ? 'bg-[#c7e0af]' : 'bg-gray-300 dark:bg-[#302f33]'}
         rounded-xl shadow-lg p-4
         flex-col items-center
         hover:shadow-xl transition-shadow
@@ -164,7 +164,7 @@ const App = () => {
       </div>
       <div className="flex w-full items-center justify-between">
         <div>
-          <h2 className={`text-xl font-semibold ${selected ? 'text-black' : 'text-white'}`}>{props.title}</h2>
+          <h2 className={`text-xl font-semibold ${selected ? 'text-black' : 'text-black dark:text-white'}`}>{props.title}</h2>
           <p className="text-slate-500">from {props.fromPrice}</p>
         </div>
         <button
@@ -187,7 +187,7 @@ const App = () => {
         onClick={() => setSelected(!selected)}
         className={`
           inline-flex
-          ${selected ? 'bg-[#c7e0af] border-4 border-black' : 'bg-[#302f33] border-4 border-transparent'}
+          ${selected ? 'bg-[#c7e0af] border-4 border-black' : 'bg-gray-200 dark:bg-[#302f33] border-4 border-transparent'}
           rounded-xl shadow-lg p-4
           flex-col items-center
           hover:shadow-xl transition-shadow
@@ -204,18 +204,18 @@ const App = () => {
             />
           </div>
           <div className='flex flex-col justify-center w-full'>
-            <h2 className={`text-xl font-semibold ${selected ? 'text-black' : 'text-white'}`}>{props.title}</h2>
-            <span className={`${selected ? 'text-black' : 'text-white'}`}>Indivual - Real Estate</span>
+            <h2 className={`text-xl font-semibold ${selected ? 'text-black' : 'text-black dark:text-white'}`}>{props.title}</h2>
+            <span className={`${selected ? 'text-black' : 'text-black dark:text-white'}`}>Indivual - Real Estate</span>
           </div>
           <div className='flex items-start mt-4 justify-end'>
-            <FaChevronRight className={`${selected ? 'text-black' : 'text-white'}`}/>
+            <FaChevronRight className={`${selected ? 'text-black' : 'text-black dark:text-white'}`}/>
           </div>
         </div>
         <ProgressBar
           percentage={props.current ? (props.current / props.target)  * 100 : 0}
           heightClass="h-2"
         />
-        <div className={`flex w-full items-center justify-between ${selected ? 'text-black' : 'text-white'}`}>
+        <div className={`flex w-full items-center justify-between ${selected ? 'text-black' : 'text-black dark:text-white'}`}>
           <span>{formatCurrency(props.current)}</span>
           <span>{formatCurrency(props.target)}</span>
         </div>
@@ -248,7 +248,7 @@ const App = () => {
   }
 
 const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
-  <div className="w-24 bg-gray-900 rounded-2xl overflow-hidden">
+  <div className="w-24 bg-slate-400 dark:bg-gray-900 rounded-2xl overflow-hidden">
     <div
       className="h-12 pl-2 pt-2 flex text-white text-sm font-semibold"
       style={{
@@ -258,7 +258,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     >
       {getMonthLabel(month) + '.'}
     </div>
-    <div className="h-36 bg-[#302f33] relative rounded-t-xl">
+    <div className="h-36 bg-slate-500 dark:bg-[#302f33] relative rounded-t-xl">
       <div
         className="absolute bottom-0 bg-purple-400 text-black text-xs font-bold px-2 py-1 transition-[width] duration-300 overflow-hidden whitespace-nowrap w-full rounded-t-xl"
         style={{ height: `${Math.max(0, Math.min(100, percentage))}%` }}
@@ -273,7 +273,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     return (
       <header className="text-center mb-12">
         <div className='flex flex-row justify-between items-center mb-6'>
-          <div className="flex justify-left items-center gap-3 mb-3 bg-black">
+          <div className="flex justify-left items-center gap-3 mb-3  text-black  dark:text-white">
             <FaArrowLeft onClick={props.onBack}/>
             Back
           </div>
@@ -301,7 +301,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
     return(
       <button
         onClick={props.onClick}
-        className="p-2 bg-transparent text-white border-white border rounded-[100%] transition-colors"
+        className="p-2 bg-transparent text-black border-black dark:text-white dark:border-white border rounded-[100%] transition-colors"
       >
         {props.children}
       </button>
@@ -388,11 +388,11 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-      <div className="bg-[#302f33] rounded-xl p-6 w-full max-w-xs shadow-lg">
-        <h2 className="text-lg font-bold mb-4 text-white">Add Entry</h2>
+      <div className="bg-white dark:bg-[#302f33] rounded-xl p-6 w-full max-w-xs shadow-lg">
+        <h2 className="text-lg font-bold mb-4 text-black dark:text-white">Add Entry</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Type</label>
+            <label className="block text-sm font-medium mb-1 text-black dark:text-white">Type</label>
             <select
               value={type}
               onChange={e => setType(e.target.value as 'income' | 'saving')}
@@ -405,7 +405,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
           {
             type === 'saving' && (
               <div>
-                <label className="block text-sm font-medium mb-1 text-white">Goal</label>
+                <label className="block text-sm font-medium mb-1 text-black dark:text-white">Goal</label>
                 <select
                   onChange={e => setGoalId(Number(e.target.value))}
                   className="w-full rounded-md border px-2 py-1 text-black"
@@ -421,7 +421,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
             )
           }
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Amount</label>
+            <label className="block text-sm font-medium mb-1 text-black dark:text-white">Amount</label>
             <input
               type="number"
               value={amount}
@@ -432,7 +432,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1 text-white">Date</label>
+            <label className="block text-sm font-medium mb-1 text-black dark:text-white">Date</label>
             <input
               type="date"
               value={date}
@@ -468,8 +468,8 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
         <Header />
         <StackedCards/>
         <div>
-          <h1 className="text-4xl font-bold text-center text-white mb-6"><q>How soon can I buy a ...?</q></h1>
-          <p className="text-lg text-center text-slate-300 mb-8">We&apos;ll analyze data from your linked accounts to se how you&apos;re doing and where can you go in the future.</p>
+          <h1 className="text-4xl font-bold text-center text-black dark:text-white mb-6"><q>How soon can I buy a ...?</q></h1>
+          <p className="text-lg text-center text-black dark:text-slate-300 mb-8">We&apos;ll analyze data from your linked accounts to se how you&apos;re doing and where can you go in the future.</p>
           
         </div>
         <div className='max-w-[400px] mx-auto mb-8'>
@@ -486,8 +486,8 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
         <SearchButton/>
       </Header>
         <div className='flex flex-col items-start'>
-          <h2 className="text-4xl font-bold text-center text-white mb-6">Select your goals</h2>
-          <p className="text-lg text-slate-300 mb-8">
+          <h2 className="text-4xl font-bold text-center text-black dark:text-white mb-6">Select your goals</h2>
+          <p className="text-lg text-gray-600 dark:text-slate-300 mb-8">
             Choose what you want to save, and we&apos;ll tell you when you can afford them.
           </p>
         </div>
@@ -514,18 +514,18 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
   const DashboardControls: React.FC = () => (
     <div className="flex flex-col items-end space-x-6">
-      <select className="bg-zinc-800 text-white text-sm rounded-full px-2 py-2">
+      <select className="bg-white dark:bg-zinc-800 text-black dark:text-white text-sm rounded-full px-2 py-2">
         <option>Monthly</option>
         <option>Yearly</option>
       </select>
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-1">
-          <span className="inline-block w-2 h-2 bg-[#302f33] rounded-full" />
-          <span className="text-sm text-white">Income</span>
+          <span className="inline-block w-2 h-2 bg-slate-500 dark:bg-[#302f33] rounded-full" />
+          <span className="text-sm dark:text-white text-black">Income</span>
         </div>
         <div className="flex items-center space-x-1">
           <span className="inline-block w-2 h-2 bg-purple-400 rounded-full" />
-          <span className="text-sm text-white">Saving</span>
+          <span className="text-sm dark:text-text-white text-black">Saving</span>
         </div>
       </div>
     </div>
@@ -537,7 +537,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
       <div className='flex flex-row justify-between'>
         <div>
           <span>Total saving</span>
-          <h2 className="text-4xl font-bold text-white mb-6">{formatCurrency(totalSaving)}</h2>
+          <h2 className="text-4xl font-bold text-black dark:text-white mb-6">{formatCurrency(totalSaving)}</h2>
         </div>
         <DashboardControls/>
       </div>
@@ -599,7 +599,7 @@ const MonthBar: React.FC<MonthBarProps> = ({ month, percentage}) => (
 
   return (
     
-    <div className={`min-h-screen bg-black from-slate-50 to-slate-100 p-6 ${outfit.variable} font-sans`}>
+    <div className={`min-h-screen bg-slate-100 dark:bg-black from-slate-50 to-slate-100 p-6 ${outfit.variable} font-sans`}>
       {initSelect && <SelectScreen />}
       {selectedGoals.length > 0 && !initSelect && <TrackScreen/>}
       {selectedGoals.length == 0 && !initSelect  && <HomeScreen/>}
