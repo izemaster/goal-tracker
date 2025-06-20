@@ -1,803 +1,1309 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  LineChart, XAxis, YAxis, Line, CartesianGrid, Tooltip,
-  BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer
-} from 'recharts';
-import {
-  Clock, Calendar, ChevronDown, Plus, Bell, Settings,
-  Search, User, Briefcase, TrendingUp, CheckCircle, RefreshCw,
-  MoreHorizontal, Menu, X, ChevronUp
-} from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { 
+  ShoppingCart, 
+  Search, 
+  ChevronRight, 
+  Plus, 
+  Minus, 
+  X, 
+  ArrowRight,
+  Check,
+  Mail,
+  ArrowUpRight
+} from "lucide-react";
 
-// Enhanced Mock API Service
-const mockApi = {
-  dashboardStats: {
-    collections: 3598.45,
-    turnover: 12345.67,
-    payments: 7890.12,
-    cashAtHand: 2456.78,
-    openCases: 18,
-    settledCases: 42,
-    activeClients: 124,
-    totalClients: 256
-  },
-  chartData: {
-    weeklyActivity: [
-      { day: 'Mon', value: 1200, cases: 5 },
-      { day: 'Tue', value: 1350, cases: 8 },
-      { day: 'Wed', value: 980, cases: 3 },
-      { day: 'Thu', value: 1560, cases: 7 },
-      { day: 'Fri', value: 1450, cases: 6 },
-      { day: 'Sat', value: 800, cases: 2 },
-      { day: 'Sun', value: 1100, cases: 4 }
-    ],
-    monthlyActivity: [
-      { month: 'Jan', value: 45000, cases: 35 },
-      { month: 'Feb', value: 52000, cases: 42 },
-      { month: 'Mar', value: 48000, cases: 38 },
-      { month: 'Apr', value: 61000, cases: 50 },
-      { month: 'May', value: 57000, cases: 45 },
-      { month: 'Jun', value: 63000, cases: 52 },
-      { month: 'Jul', value: 67000, cases: 56 },
-      { month: 'Aug', value: 72000, cases: 60 },
-      { month: 'Sep', value: 68000, cases: 55 },
-      { month: 'Oct', value: 75000, cases: 62 },
-      { month: 'Nov', value: 78000, cases: 65 },
-      { month: 'Dec', value: 82000, cases: 68 }
-    ],
-    casesDistribution: [
-      { name: 'Open Cases', value: 18, color: '#5B21B6' },
-      { name: 'Settled Cases', value: 42, color: '#10B981' }
-    ],
-    clientSources: [
-      { name: 'Referrals', value: 45, color: '#8B5CF6' },
-      { name: 'Website', value: 30, color: '#EC4899' },
-      { name: 'Direct', value: 25, color: '#06B6D4' }
-    ]
-  },
-  notifications: [
-    { id: 1, message: 'Weekly report is ready', read: false, time: '2 hours ago' },
-    { id: 2, message: 'New client added: TechCorp', read: false, time: '1 day ago' },
-    { id: 3, message: 'Payment received from AlphaInc', read: true, time: '3 days ago' }
-  ],
-  profile: {
-    name: 'Alex Morgan',
-    role: 'Senior Financial Analyst',
-    avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
-    clients: 124,
-    casesHandled: 256,
-    successRate: 87
-  }
-};
-
-// Types
-interface ChartDataPoint {
-  day?: string;
-  month?: string;
-  value: number;
-  cases: number;
-}
-
-interface PieChartData {
-  name: string;
-  value: number;
-  color: string;
-}
-
-interface Notification {
+// Define types for our application data structures
+type Product = {
   id: number;
-  message: string;
-  read: boolean;
-  time: string;
-}
-
-interface Profile {
   name: string;
-  role: string;
-  avatar: string;
-  clients: number;
-  casesHandled: number;
-  successRate: number;
-}
-
-interface DashboardData {
-  collections: number;
-  turnover: number;
-  payments: number;
-  cashAtHand: number;
-  openCases: number;
-  settledCases: number;
-  activeClients: number;
-  totalClients: number;
-  weeklyActivity: ChartDataPoint[];
-  monthlyActivity: ChartDataPoint[];
-  casesDistribution: PieChartData[];
-  clientSources: PieChartData[];
-}
-
-interface ChartTooltipProps {
-  active?: boolean;
-  payload?: Array<{
-    value?: number;
-    payload?: any;
-  }>;
-  label?: string;
-}
-
-interface CustomTooltipProps {
-  active?: boolean;
-  payload?: Array<{
-    value?: number;
-    payload?: any;
-    name?: string;
-  }>;
-  label?: string;
-}
-
-// Utility Functions
-const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  price: number;
+  image: string;
+  description: string;
+  category: string;
+  sizes?: string[];
+  colors?: string[];
 };
 
-const formatNumber = (num: number): string => {
-  return new Intl.NumberFormat().format(num);
+type CartItem = {
+  product: Product;
+  quantity: number;
+  size?: string;
+  color?: string;
 };
 
-// Custom Tooltip Components
-const ChartTooltip: React.FC<ChartTooltipProps> = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-white dark:bg-gray-800 p-4 shadow-lg rounded-lg border border-gray-100 dark:border-gray-700">
-        <p className="font-medium text-gray-900 dark:text-gray-100">{label}</p>
-        {payload.map((entry, index) => (
-          <p key={index} className="text-sm text-gray-600 dark:text-gray-300">
-            <span className="font-medium">Value:</span> {formatCurrency(entry.value || 0)}
-          </p>
-        ))}
-      </div>
-    );
+type Toast = {
+  id: string;
+  message: string;
+  type: "success" | "error" | "info";
+};
+
+type ModalProps = {
+  product: Product;
+  isOpen: boolean;
+  onClose: () => void;
+  onAddToCart: (product: Product, quantity: number, size?: string, color?: string) => void;
+};
+
+type ProductCardProps = {
+  product: Product;
+  onAddToCart: (product: Product) => void;
+  onViewDetails: (product: Product) => void;
+};
+
+type CartProps = {
+  cartItems: CartItem[];
+  isOpen: boolean;
+  onClose: () => void;
+  onUpdateQuantity: (id: number, quantity: number) => void;
+  onRemoveItem: (id: number) => void;
+  onCheckout: () => void;
+};
+
+type CheckoutModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  cartItems: CartItem[];
+  onConfirmOrder: () => void;
+};
+
+type ToastContainerProps = {
+  toasts: Toast[];
+  onDismiss: (id: string) => void;
+};
+
+// Product Data - now properly typed
+const products: Product[] = [
+  {
+    id: 1,
+    name: "Floating Highs",
+    price: 145,
+    image: "https://i.pinimg.com/736x/98/19/0c/98190c6c5d4995d4d8b31e80985c4b25.jpg",
+    description: "The iconic high-top silhouette reimagined with floating design elements.",
+    category: "New Arrivals",
+    sizes: ["6", "7", "8", "9", "10", "11"],
+    colors: ["black", "white", "orange"]
+  },
+  {
+    id: 2,
+    name: "AeroGlide 9000",
+    price: 210,
+    image: "https://i.pinimg.com/736x/f5/24/88/f52488dfbd0e9a7ad5a29b1dafb4dd55.jpg",
+    description: "The ultimate in comfort and style with our revolutionary AeroGlide cushioning.",
+    category: "Featured",
+    sizes: ["7", "8", "9", "10"],
+    colors: ["black", "white", "blue", "red"]
+  },
+  {
+    id: 3,
+    name: "TechRunner Pro",
+    price: 189,
+    image: "https://i.pinimg.com/736x/ae/4b/42/ae4b420d78f1c98e6a8e6e3c5a19159c.jpg",
+    description: "Performance running shoes with cutting-edge tech for ultimate speed and comfort.",
+    category: "Featured",
+    sizes: ["6", "7", "8", "9", "10", "11", "12"],
+    colors: ["black", "white", "yellow", "blue"]
+  },
+  {
+    id: 4,
+    name: "UrbanBreeze Low",
+    price: 125,
+    image: "https://i.pinimg.com/736x/f3/25/67/f325676aed2d2f4be2c51a2880c6bd8f.jpg",
+    description: "A lightweight urban shoe with maximum comfort and street-ready style.",
+    category: "New Arrivals",
+    sizes: ["7", "8", "9", "10", "11"],
+    colors: ["black", "white", "orange", "brown"]
+  },
+  {
+    id: 5,
+    name: "LuxWalk 400",
+    price: 299,
+    image: "https://i.pinimg.com/736x/b9/43/b0/b943b0edf6e4ebbf28249d39d51c1d5a.jpg",
+    description: "Premium materials and advanced comfort technology for the ultimate luxury experience.",
+    category: "Featured",
+    sizes: ["8", "9", "10", "11"],
+    colors: ["black", "white", "gray", "brown"]
+  },
+  {
+    id: 6,
+    name: "StreetSlam Dunk",
+    price: 165,
+    image: "https://i.pinimg.com/736x/2e/09/1d/2e091d6b1ca1d5c720c5e421a93b8f0e.jpg",
+    description: "Inspired by court legends, these sneakers bring the energy of the streets to your feet.",
+    category: "New Arrivals",
+    sizes: ["7", "8", "9", "10"],
+    colors: ["black", "white", "orange", "green"]
+  },
+  {
+    id: 7,
+    name: "ZenWalker",
+    price: 210,
+    image: "https://i.pinimg.com/736x/d8/44/d5/d844d5e3c6c5639e8a3b6b5d4bf585de.jpg",
+    description: "A minimalist design that emphasizes comfort and versatility for your everyday needs.",
+    category: "Featured",
+    sizes: ["6", "7", "8", "9", "10"],
+    colors: ["black", "white", "brown", "gray"]
+  },
+  {
+    id: 8,
+    name: "CityCruiser",
+    price: 179,
+    image: "https://i.pinimg.com/736x/c9/37/1a/c9371a0208edf34a12e088c6c0e90d0b.jpg",
+    description: "Engineered for the urban landscape with durable materials and city-inspired aesthetics.",
+    category: "New Arrivals",
+    sizes: ["7", "8", "9", "10", "11"],
+    colors: ["black", "white", "blue", "red"]
   }
-  return null;
+];
+
+// Collection Data - now properly typed
+const collections = [
+  {
+    id: 1,
+    title: "Summer Vibes",
+    description: "Bright hues and fresh styles for the sunny days ahead",
+    image: "https://i.pinimg.com/736x/47/1c/7e/471c7e15ac55aef0a1807b6213f7cf79.jpg",
+  },
+  {
+    id: 2,
+    title: "Retro Revival",
+    description: "Classic designs with a modern twist for nostalgic fashion lovers",
+    image: "https://i.pinimg.com/736x/c3/2f/f7/c32ff79eecfaa34ddf9b055c85c6c1de.jpg",
+  },
+  {
+    id: 3,
+    title: "Eco Friendly",
+    description: "Sustainable materials and environmentally conscious manufacturing",
+    image: "https://i.pinimg.com/736x/19/8b/b1/198bb12262a6d32e42b6e768841c7e99.jpg",
+  },
+];
+
+// New helper function to get color display name
+const getColorDisplayName = (color: string): string => {
+  return color.charAt(0).toUpperCase() + color.slice(1);
 };
 
-const CustomPieTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    return (
-      <div className="bg-white dark:bg-gray-800 p-4 shadow-lg rounded-lg border border-gray-100 dark:border-gray-700">
-        <p className="font-medium text-gray-900 dark:text-gray-100">{data.name}</p>
-        <p className="text-sm text-gray-600 dark:text-gray-300">
-          <span className="font-medium">Value:</span> {formatNumber(data.value)}
-        </p>
-      </div>
-    );
-  }
-  return null;
+// New helper function to get color class
+const getColorClass = (color: string): string => {
+  const colorClasses: Record<string, string> = {
+    black: "bg-black",
+    white: "bg-white border border-gray-200",
+    orange: "bg-orange-500",
+    blue: "bg-blue-500",
+    red: "bg-red-500",
+    yellow: "bg-yellow-500",
+    green: "bg-green-500",
+    brown: "bg-amber-700",
+    gray: "bg-gray-500"
+  };
+
+  return colorClasses[color] || "bg-gray-500";
 };
 
-// Dashboard Components
-const StatCard: React.FC<{
-  title: string;
-  value: string;
-  icon: React.ReactNode;
-  color: string;
-  subtext?: string;
-  subtextColor?: string;
-}> = ({ title, value, icon, color, subtext, subtextColor }) => {
+// Toast Container Component
+const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismiss }) => {
   return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{value}</p>
-          {subtext && (
-            <p className={`text-xs mt-1 ${subtextColor || 'text-gray-500 dark:text-gray-400'}`}>
-              {subtext}
-            </p>
-          )}
-        </div>
-        <div className={`p-3 rounded-full ${color}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const CaseSummaryCard: React.FC<{
-  title: string;
-  value: string;
-  icon: React.ReactNode;
-  color: string;
-  subtext?: string;
-  subtextColor?: string;
-}> = ({ title, value, icon, color, subtext, subtextColor }) => {
-  return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{value}</p>
-          {subtext && (
-            <p className={`text-xs mt-1 ${subtextColor || 'text-gray-500 dark:text-gray-400'}`}>
-              {subtext}
-            </p>
-          )}
-        </div>
-        <div className={`p-3 rounded-full ${color}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const ClientSummaryCard: React.FC<{
-  title: string;
-  value: string;
-  icon: React.ReactNode;
-  color: string;
-  subtext?: string;
-  subtextColor?: string;
-}> = ({ title, value, icon, color, subtext, subtextColor }) => {
-  return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">{value}</p>
-          {subtext && (
-            <p className={`text-xs mt-1 ${subtextColor || 'text-gray-500 dark:text-gray-400'}`}>
-              {subtext}
-            </p>
-          )}
-        </div>
-        <div className={`p-3 rounded-full ${color}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const ChartCard: React.FC<{
-  title: string;
-  children: React.ReactNode;
-  icon: React.ReactNode;
-}> = ({ title, children, icon }) => {
-  return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center mb-4">
-        <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 mr-2">
-          {icon}
-        </div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-      </div>
-      <div className="h-72">
-        {children}
-      </div>
-    </div>
-  );
-};
-
-const PieChartCard: React.FC<{
-  title: string;
-  children: React.ReactNode;
-  icon: React.ReactNode;
-}> = ({ title, children, icon }) => {
-  return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center mb-4">
-        <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-600 dark:text-purple-300 mr-2">
-          {icon}
-        </div>
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-      </div>
-      <div className="h-64">
-        {children}
-      </div>
-    </div>
-  );
-};
-
-const ProfileCard: React.FC<{ profile: Profile }> = ({ profile }) => {
-  return (
-    <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-      <div className="flex items-center">
-        <img
-          src={profile.avatar}
-          alt="Profile"
-          className="w-16 h-16 rounded-full border-2 border-purple-500"
-        />
-        <div className="ml-4">
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{profile.name}</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{profile.role}</p>
-          <div className="flex items-center mt-1">
-            <Briefcase className="w-4 h-4 text-purple-600 dark:text-purple-300 mr-1" />
-            <span className="text-sm text-gray-600 dark:text-gray-300">
-              {formatNumber(profile.clients)} clients · {formatNumber(profile.casesHandled)} cases handled
-            </span>
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+      {toasts.map((toast) => (
+        <div 
+          key={toast.id} 
+          className={`
+            px-4 py-3 rounded-lg shadow-lg transition-all duration-300 transform animate-slide-in
+            ${toast.type === "success" ? "bg-black text-white" : ""}
+            ${toast.type === "error" ? "bg-red-500 text-white" : ""}
+            ${toast.type === "info" ? "bg-blue-500 text-white" : ""}
+          `}
+        >
+          <div className="flex items-center justify-between">
+            <p className="text-sm">{toast.message}</p>
+            <button 
+              onClick={() => onDismiss(toast.id)}
+              className="ml-4 text-white hover:text-gray-200"
+            >
+              <X size={16} />
+            </button>
           </div>
         </div>
-      </div>
+      ))}
     </div>
   );
 };
 
-const NotificationItem: React.FC<{ notification: Notification; onMarkAsRead: () => void }> = ({
-  notification,
-  onMarkAsRead,
-}) => {
-  return (
-    <div
-      className={`p-4 border-b border-gray-100 dark:border-gray-700 ${
-        notification.read ? 'bg-gray-50 dark:bg-gray-750' : 'bg-white dark:bg-gray-800'
-      } hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors`}
-    >
-      <p className="text-sm text-gray-700 dark:text-gray-300">{notification.message}</p>
-      <div className="flex items-center justify-between mt-2">
-        <span className="text-xs text-gray-500 dark:text-gray-400">{notification.time}</span>
-        {!notification.read && (
-          <button
-            onClick={onMarkAsRead}
-            className="text-xs text-purple-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-purple-200"
-          >
-            Mark as read
-          </button>
-        )}
-      </div>
-    </div>
-  );
-};
+// Modal Component
+const Modal: React.FC<ModalProps> = ({ product, isOpen, onClose, onAddToCart }) => {
+  const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
+  const [selectedColor, setSelectedColor] = useState<string | undefined>(undefined);
+  const [quantity, setQuantity] = useState<number>(1);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
 
-const DropdownMenu: React.FC<{
-  title: string;
-  children: React.ReactNode;
-  icon?: React.ReactNode;
-}> = ({ title, children, icon }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="relative inline-block">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
-      >
-        {icon && <span className="mr-1">{icon}</span>}
-        {title}
-        <ChevronDown className="w-4 h-4 ml-1" />
-      </button>
-
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg z-10">
-          <div className="py-1">
-            {children}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-const NotificationDropdown: React.FC<{
-  notifications: Notification[];
-  onMarkAsRead: (id: number) => void;
-}> = ({ notifications, onMarkAsRead }) => {
-  return (
-    <DropdownMenu title="" icon={<Bell className="w-5 h-5 text-gray-500 dark:text-gray-400" />}>
-      <div className="max-h-80 overflow-y-auto">
-        {notifications.map((notification) => (
-          <NotificationItem
-            key={notification.id}
-            notification={notification}
-            onMarkAsRead={() => onMarkAsRead(notification.id)}
-          />
-        ))}
-        {notifications.length === 0 && (
-          <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-            No notifications
-          </div>
-        )}
-      </div>
-    </DropdownMenu>
-  );
-};
-
-const MobileMenuButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
-  return (
-    <button
-      onClick={onClick}
-      className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none lg:hidden"
-    >
-      <Menu className="w-6 h-6" />
-    </button>
-  );
-};
-
-const CloseButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
-  return (
-    <button
-      onClick={onClick}
-      className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 focus:outline-none"
-    >
-      <X className="w-6 h-6" />
-    </button>
-  );
-};
-
-const MobileMenu: React.FC<{ isOpen: boolean; onClose: () => void }> = ({ isOpen, onClose }) => {
-  return (
-    <div className={`fixed inset-0 z-50 bg-gray-900 bg-opacity-50 transition-opacity ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-      <div className={`fixed inset-y-0 left-0 w-64 bg-white dark:bg-gray-800 p-4 transition-transform ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Menu</h2>
-          <CloseButton onClick={onClose} />
-        </div>
-        <nav>
-          <ul className="space-y-4">
-            <li>
-              <a href="#" className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
-                Dashboard
-              </a>
-            </li>
-            <li>
-              <a href="#" className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
-                Clients
-              </a>
-            </li>
-            <li>
-              <a href="#" className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
-                Cases
-              </a>
-            </li>
-            <li>
-              <a href="#" className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
-                Reports
-              </a>
-            </li>
-            <li>
-              <a href="#" className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100">
-                Settings
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </div>
-  );
-};
-
-// Main Dashboard Component
-const FinancialDashboard: React.FC = () => {
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const fetchData = useCallback(async () => {
-    try {
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      setDashboardData({
-        collections: mockApi.dashboardStats.collections,
-        turnover: mockApi.dashboardStats.turnover,
-        payments: mockApi.dashboardStats.payments,
-        cashAtHand: mockApi.dashboardStats.cashAtHand,
-        openCases: mockApi.dashboardStats.openCases,
-        settledCases: mockApi.dashboardStats.settledCases,
-        activeClients: mockApi.dashboardStats.activeClients,
-        totalClients: mockApi.dashboardStats.totalClients,
-        weeklyActivity: mockApi.chartData.weeklyActivity,
-        monthlyActivity: mockApi.chartData.monthlyActivity,
-        casesDistribution: mockApi.chartData.casesDistribution,
-        clientSources: mockApi.chartData.clientSources,
-      });
-      setNotifications(mockApi.notifications);
-      setProfile(mockApi.profile);
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      onClose();
     }
-  }, []);
+  }, [onClose]);
 
-  const handleMarkNotificationAsRead = (notificationId: number) => {
-    setNotifications((prevNotifications) =>
-      prevNotifications.map((notification) =>
-        notification.id === notificationId ? { ...notification, read: true } : notification
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen, handleClickOutside]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setErrorMessage(null);
+      setSelectedSize(product.sizes ? product.sizes[0] : undefined);
+      setSelectedColor(product.colors ? product.colors[0] : undefined);
+      setQuantity(1);
+    }
+  }, [isOpen, product]);
+
+  const handleAddToCart = () => {
+    if (product.sizes && product.sizes.length > 0 && !selectedSize) {
+      setErrorMessage("Please select a size");
+      return;
+    }
+
+    if (product.colors && product.colors.length > 0 && !selectedColor) {
+      setErrorMessage("Please select a color");
+      return;
+    }
+
+    onAddToCart(product, quantity, selectedSize, selectedColor);
+    setErrorMessage(null);
+  };
+
+  const handleQuantityChange = (amount: number) => {
+    const newQuantity = quantity + amount;
+    if (newQuantity >= 1) {
+      setQuantity(newQuantity);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <div 
+        ref={modalRef}
+        className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col"
+      >
+        <div className="flex justify-between items-center p-6 border-b">
+          <h2 className="text-2xl font-bold">{product.name}</h2>
+          <button 
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            <X size={24} />
+          </button>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+              <img 
+                src={product.image} 
+                alt={product.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+            
+            <div>
+              <p className="text-gray-700 mb-4">{product.description}</p>
+              <p className="text-2xl font-bold mb-4">${product.price}</p>
+              
+              {product.sizes && product.sizes.length > 0 && (
+                <div className="mb-4">
+                  <h3 className="text-sm font-medium mb-2">Size</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((size) => (
+                      <button
+                        key={size}
+                        className={`px-3 py-1 border rounded ${
+                          selectedSize === size 
+                            ? "bg-black text-white border-black" 
+                            : "border-gray-300 hover:border-gray-500"
+                        }`}
+                        onClick={() => setSelectedSize(size)}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {product.colors && product.colors.length > 0 && (
+                <div className="mb-4">
+                  <h3 className="text-sm font-medium mb-2">Color</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {product.colors.map((color) => (
+                      <button
+                        key={color}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                          selectedColor === color 
+                            ? "ring-2 ring-black" 
+                            : ""
+                        }`}
+                        onClick={() => setSelectedColor(color)}
+                      >
+                        <div className={`w-6 h-6 rounded-full ${getColorClass(color)}`}></div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              <div className="mb-4">
+                <h3 className="text-sm font-medium mb-2">Quantity</h3>
+                <div className="flex items-center border border-gray-300 rounded w-24">
+                  <button
+                    className="px-2 py-1 text-gray-600 hover:text-gray-800"
+                    onClick={() => handleQuantityChange(-1)}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <div className="flex-1 text-center py-1">{quantity}</div>
+                  <button
+                    className="px-2 py-1 text-gray-600 hover:text-gray-800"
+                    onClick={() => handleQuantityChange(1)}
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+              </div>
+              
+              {errorMessage && (
+                <p className="text-red-500 text-sm mb-4">{errorMessage}</p>
+              )}
+            </div>
+          </div>
+        </div>
+        
+        <div className="p-6 border-t">
+          <button
+            onClick={handleAddToCart}
+            className="w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center"
+          >
+            <ShoppingCart size={20} className="mr-2" />
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Checkout Modal Component
+const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItems, onConfirmOrder }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
+  const [orderConfirmed, setOrderConfirmed] = useState<boolean>(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    address: "",
+    cardNumber: "",
+    expiryDate: "",
+    cvv: ""
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
+      onClose();
+    }
+  }, [onClose]);
+
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "hidden";
+      setOrderConfirmed(false);
+      setFormData({
+        name: "",
+        email: "",
+        address: "",
+        cardNumber: "",
+        expiryDate: "",
+        cvv: ""
+      });
+      setErrors({});
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen, handleClickOutside]);
+
+  const validateForm = (): boolean => {
+    let isValid = true;
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+      isValid = false;
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+      isValid = false;
+    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+      newErrors.email = "Email is invalid";
+      isValid = false;
+    }
+
+    if (!formData.address.trim()) {
+      newErrors.address = "Address is required";
+      isValid = false;
+    }
+
+    if (!formData.cardNumber.trim()) {
+      newErrors.cardNumber = "Card number is required";
+      isValid = false;
+    } else if (formData.cardNumber.replace(/\s/g, '').length !== 16) {
+      newErrors.cardNumber = "Card number must be 16 digits";
+      isValid = false;
+    }
+
+    if (!formData.expiryDate.trim()) {
+      newErrors.expiryDate = "Expiry date is required";
+      isValid = false;
+    } else if (!/^(0[1-9]|1[0-2])\/([0-9]{2})$/.test(formData.expiryDate)) {
+      newErrors.expiryDate = "Expiry date must be MM/YY";
+      isValid = false;
+    }
+
+    if (!formData.cvv.trim()) {
+      newErrors.cvv = "CVV is required";
+      isValid = false;
+    } else if (formData.cvv.length !== 3) {
+      newErrors.cvv = "CVV must be 3 digits";
+      isValid = false;
+    }
+
+    setErrors(newErrors);
+    return isValid;
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    
+    if (name === "cardNumber") {
+      const formattedValue = value.replace(/\s/g, '').replace(/(\d{4})/g, '$1 ').trim();
+      setFormData(prev => ({ ...prev, [name]: formattedValue }));
+    } else if (name === "expiryDate") {
+      let formattedValue = value.replace(/\//g, '');
+      if (formattedValue.length >= 3) {
+        formattedValue = formattedValue.slice(0, 2) + '/' + formattedValue.slice(2, 4);
+      }
+      setFormData(prev => ({ ...prev, [name]: formattedValue }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
+    
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateForm()) return;
+
+    setIsProcessing(true);
+
+    // Simulate processing delay
+    setTimeout(() => {
+      setIsProcessing(false);
+      setOrderConfirmed(true);
+      
+      // Clear cart and close modal after showing confirmation
+      setTimeout(() => {
+        onConfirmOrder();
+      }, 2000);
+    }, 1500);
+  };
+
+  const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const shipping = 10; // Fixed shipping cost for simplicity
+  const total = subtotal + shipping;
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+      <div 
+        ref={modalRef}
+        className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col"
+      >
+        <div className="flex justify-between items-center p-6 border-b">
+          <h2 className="text-2xl font-bold">Checkout</h2>
+          <button 
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            <X size={24} />
+          </button>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto p-6">
+          {!orderConfirmed ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-lg font-medium mb-4">Shipping Information</h3>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      className={`w-full px-3 py-2 border ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                      placeholder="John Doe"
+                    />
+                    {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                  </div>
+                  
+                  <div>
+                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      className={`w-full px-3 py-2 border ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                      placeholder="john@example.com"
+                    />
+                    {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                  </div>
+                  
+                  <div>
+                    <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-1">Shipping Address</label>
+                    <input
+                      type="text"
+                      id="address"
+                      name="address"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      className={`w-full px-3 py-2 border ${errors.address ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                      placeholder="123 Main St, City, State, ZIP"
+                    />
+                    {errors.address && <p className="text-red-500 text-sm mt-1">{errors.address}</p>}
+                  </div>
+                  
+                  <h3 className="text-lg font-medium mt-6 mb-4">Payment Information</h3>
+                  
+                  <div>
+                    <label htmlFor="cardNumber" className="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                    <input
+                      type="text"
+                      id="cardNumber"
+                      name="cardNumber"
+                      value={formData.cardNumber}
+                      onChange={handleInputChange}
+                      maxLength={19}
+                      className={`w-full px-3 py-2 border ${errors.cardNumber ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                      placeholder="1234 5678 9012 3456"
+                    />
+                    {errors.cardNumber && <p className="text-red-500 text-sm mt-1">{errors.cardNumber}</p>}
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="expiryDate" className="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                      <input
+                        type="text"
+                        id="expiryDate"
+                        name="expiryDate"
+                        value={formData.expiryDate}
+                        onChange={handleInputChange}
+                        maxLength={5}
+                        className={`w-full px-3 py-2 border ${errors.expiryDate ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                        placeholder="MM/YY"
+                      />
+                      {errors.expiryDate && <p className="text-red-500 text-sm mt-1">{errors.expiryDate}</p>}
+                    </div>
+                    
+                    <div>
+                      <label htmlFor="cvv" className="block text-sm font-medium text-gray-700 mb-1">CVV</label>
+                      <input
+                        type="password"
+                        id="cvv"
+                        name="cvv"
+                        value={formData.cvv}
+                        onChange={handleInputChange}
+                        maxLength={3}
+                        className={`w-full px-3 py-2 border ${errors.cvv ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                        placeholder="***"
+                      />
+                      {errors.cvv && <p className="text-red-500 text-sm mt-1">{errors.cvv}</p>}
+                    </div>
+                  </div>
+                </form>
+              </div>
+              
+              <div>
+                <h3 className="text-lg font-medium mb-4">Order Summary</h3>
+                
+                <div className="space-y-4 max-h-64 overflow-y-auto mb-4">
+                  {cartItems.map((item) => (
+                    <div key={item.product.id} className="flex gap-3">
+                      <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden">
+                        <img 
+                          src={item.product.image} 
+                          alt={item.product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="text-sm font-medium">{item.product.name}</h4>
+                        <p className="text-xs text-gray-500">
+                          {item.size && `Size: ${item.size}`} {item.color && `| Color: ${getColorDisplayName(item.color)}`}
+                        </p>
+                        <p className="text-xs text-gray-500">Quantity: {item.quantity}</p>
+                        <p className="text-sm font-medium">${item.product.price * item.quantity}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Subtotal</span>
+                    <span>${subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Shipping</span>
+                    <span>${shipping.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between text-lg font-bold pt-2 border-t">
+                    <span>Total</span>
+                    <span>${total.toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-12">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <Check size={32} className="text-green-500" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2">Order Confirmed!</h2>
+              <p className="text-gray-600 text-center">Thank you for your purchase. Your order will be shipped soon.</p>
+            </div>
+          )}
+        </div>
+        
+        <div className="p-6 border-t">
+          {!orderConfirmed ? (
+            <button
+              onClick={handleSubmit}
+              disabled={isProcessing}
+              className={`w-full py-3 rounded-lg transition-colors flex items-center justify-center ${
+                isProcessing 
+                  ? "bg-gray-400 text-white" 
+                  : "bg-black text-white hover:bg-gray-800"
+              }`}
+            >
+              {isProcessing ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  Processing...
+                </>
+              ) : (
+                <>
+                  Pay ${total.toFixed(2)}
+                </>
+              )}
+            </button>
+          ) : (
+            <button
+              onClick={onClose}
+              className="w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition-colors"
+            >
+              Continue Shopping
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Cart Component
+const Cart: React.FC<CartProps> = ({ cartItems, isOpen, onClose, onUpdateQuantity, onRemoveItem, onCheckout }) => {
+  const cartRef = useRef<HTMLDivElement>(null);
+  const subtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (cartRef.current && !cartRef.current.contains(event.target as Node)) {
+      onClose();
+    }
+  }, [onClose]);  
+
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen, handleClickOutside]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-end">
+      <div
+        ref={cartRef}
+        className="bg-white w-full max-w-md h-full overflow-y-auto transition-transform transform animate-slide-in-right"
+      >
+        <div className="p-6 border-b flex justify-between items-center">
+          <h2 className="text-2xl font-bold">Your Cart ({cartItems.length})</h2>
+          <button 
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700 transition-colors"
+          >
+            <X size={24} />
+          </button>
+        </div>
+        
+        <div className="p-6">
+          {cartItems.length === 0 ? (
+            <div className="text-center py-12">
+              <ShoppingCart size={48} className="mx-auto text-gray-300 mb-4" />
+              <p className="text-gray-500">Your cart is empty</p>
+            </div>
+          ) : (
+            <>
+              <div className="space-y-4 mb-6">
+                {cartItems.map((item) => (
+                  <div key={item.product.id} className="flex gap-3 border-b pb-4">
+                    <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden">
+                      <img 
+                        src={item.product.image} 
+                        alt={item.product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between">
+                        <h3 className="font-medium">{item.product.name}</h3>
+                        <button 
+                          onClick={() => onRemoveItem(item.product.id)}
+                          className="text-gray-400 hover:text-gray-600"
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                      <p className="text-sm text-gray-500 mb-2">
+                        {item.size && `Size: ${item.size}`} {item.color && `| Color: ${getColorDisplayName(item.color)}`}
+                      </p>
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center border border-gray-300 rounded">
+                          <button
+                            className="px-2 py-1 text-gray-600 hover:text-gray-800"
+                            onClick={() => onUpdateQuantity(item.product.id, item.quantity - 1)}
+                          >
+                            <Minus size={16} />
+                          </button>
+                          <div className="px-3 py-1">{item.quantity}</div>
+                          <button
+                            className="px-2 py-1 text-gray-600 hover:text-gray-800"
+                            onClick={() => onUpdateQuantity(item.product.id, item.quantity + 1)}
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                        <p className="font-medium">${item.product.price * item.quantity}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="border-t pt-4 mb-6">
+                <div className="flex justify-between mb-2">
+                  <span>Subtotal</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between mb-4">
+                  <span className="text-gray-600">Shipping</span>
+                  <span className="text-gray-600">Calculated at checkout</span>
+                </div>
+                <div className="flex justify-between text-lg font-bold">
+                  <span>Total</span>
+                  <span>${subtotal.toFixed(2)}</span>
+                </div>
+              </div>
+              
+              <button
+                onClick={() => {
+                  onClose();
+                  onCheckout();
+                }}
+                className="w-full bg-black text-white py-3 rounded-lg hover:bg-gray-800 transition-colors"
+              >
+                Proceed to Checkout
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Product Card Component
+const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onViewDetails }) => {
+  return (
+    <div className="group bg-white rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg">
+      <div 
+        className="aspect-square relative overflow-hidden cursor-pointer"
+        onClick={() => onViewDetails(product)}
+      >
+        <img 
+          src={product.image} 
+          alt={product.name}
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+          <span className="px-4 py-2 bg-white rounded-full text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+            Quick View
+          </span>
+        </div>
+      </div>
+      
+      <div className="p-4">
+        <div className="flex justify-between items-start mb-1">
+          <h3 className="font-medium text-gray-900">{product.name}</h3>
+          <span className="font-bold">${product.price}</span>
+        </div>
+        <p className="text-sm text-gray-500 mb-3">{product.category}</p>
+        <div className="flex justify-between items-center">
+          <div className="flex gap-1">
+            {product.colors && product.colors.map((color) => (
+              <div 
+                key={color} 
+                className={`w-3 h-3 rounded-full ${getColorClass(color)}`}
+                title={getColorDisplayName(color)}
+              ></div>
+            ))}
+          </div>
+          <button
+            onClick={() => onAddToCart(product)}
+            className="flex items-center gap-1 bg-black text-white px-3 py-1 rounded-full text-sm hover:bg-gray-800 transition-colors"
+          >
+            <ShoppingCart size={14} />
+            Add
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Main App Component
+const FashionStore: React.FC = () => {
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isProductModalOpen, setIsProductModalOpen] = useState<boolean>(false);
+  const [email, setEmail] = useState<string>("");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  
+  // Add toast notifications
+  const addToast = (message: string, type: "success" | "error" | "info" = "success") => {
+    const id = Date.now().toString();
+    setToasts(prev => [...prev, { id, message, type }]);
+    
+    // Auto dismiss after 3 seconds
+    setTimeout(() => {
+      dismissToast(id);
+    }, 3000);
+  };
+  
+  const dismissToast = (id: string) => {
+    setToasts(prev => prev.filter(toast => toast.id !== id));
+  };
+  
+  // Filter products based on category and search query
+  const filteredProducts = products.filter((product) => {
+    const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
+    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
+  
+  const categories = ["All", ...Array.from(new Set(products.map((product) => product.category)))];
+
+  const handleAddToCart = (product: Product, quantity: number = 1, size?: string, color?: string) => {
+    setCartItems((prevItems) => {
+      const existingItemIndex = prevItems.findIndex(
+        (item) => 
+          item.product.id === product.id && 
+          item.size === size && 
+          item.color === color
+      );
+
+      if (existingItemIndex > -1) {
+        const updatedItems = [...prevItems];
+        updatedItems[existingItemIndex] = {
+          ...updatedItems[existingItemIndex],
+          quantity: updatedItems[existingItemIndex].quantity + quantity,
+        };
+        return updatedItems;
+      } else {
+        return [...prevItems, { product, quantity, size, color }];
+      }
+    });
+
+    addToast(`${product.name} added to cart!`);
+  };
+
+  const handleUpdateQuantity = (productId: number, quantity: number) => {
+    if (quantity <= 0) {
+      handleRemoveItem(productId);
+      return;
+    }
+
+    setCartItems((prevItems) =>
+      prevItems.map((item) =>
+        item.product.id === productId ? { ...item, quantity } : item
       )
     );
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  const refreshData = () => {
-    fetchData();
+  const handleRemoveItem = (productId: number) => {
+    setCartItems((prevItems) =>
+      prevItems.filter((item) => item.product.id !== productId)
+    );
+    
+    addToast("Item removed from cart", "info");
   };
 
-  if (!dashboardData || !profile) {
-    return (
-      <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-gray-900">
-        <RefreshCw className="w-8 h-8 text-purple-600 dark:text-purple-300 animate-spin" />
-        <span className="ml-2 text-lg text-gray-700 dark:text-gray-300">Loading dashboard...</span>
-      </div>
-    );
-  }
+  const handleViewDetails = (product: Product) => {
+    setSelectedProduct(product);
+    setIsProductModalOpen(true);
+  };
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!email.trim()) {
+      setEmailError("Email is required");
+      return;
+    }
+    
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setEmailError("Please enter a valid email address");
+      return;
+    }
+    
+    setEmailError(null);
+    setIsSubscribed(true);
+    
+    setTimeout(() => {
+      setIsSubscribed(false);
+      setEmail("");
+    }, 3000);
+  };
+
+  const handleCheckout = () => {
+    if (cartItems.length === 0) {
+      addToast("Your cart is empty", "info");
+      return;
+    }
+    
+    setIsCheckoutOpen(true);
+  };
+
+  const handleConfirmOrder = () => {
+    setCartItems([]);
+    addToast("Order confirmed! Thank you for your purchase.");
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center">
-              <h1 className="text-xl font-bold text-purple-600 dark:text-purple-300">FinTrack Pro</h1>
-              <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">| Financial Dashboard</span>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button
-                onClick={refreshData}
-                className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
-              >
-                <RefreshCw className="w-5 h-5" />
-              </button>
-              <NotificationDropdown
-                notifications={notifications}
-                onMarkAsRead={handleMarkNotificationAsRead}
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-40">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-8">
+            <h1 className="text-2xl font-bold">SoleMates</h1>
+            
+            <nav className="hidden md:flex items-center gap-6">
+              <a href="#new-arrivals" className="hover:text-gray-600 transition-colors">New Arrivals</a>
+              <a href="#featured" className="hover:text-gray-600 transition-colors">Featured</a>
+              <a href="#collections" className="hover:text-gray-600 transition-colors">Collections</a>
+            </nav>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search..."
+                className="bg-gray-100 rounded-full py-2 px-4 pl-10 w-48 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <button className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
-                <Settings className="w-5 h-5" />
-              </button>
-              <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-purple-500">
-                <img src={profile.avatar} alt="User" className="w-full h-full object-cover" />
-              </div>
-              <MobileMenuButton onClick={() => setIsMobileMenuOpen(true)} />
+              <Search className="absolute left-3 top-2.5 text-gray-400" size={18} />
             </div>
+            
+            <button 
+              className="relative hover:text-gray-600 transition-colors"
+              onClick={() => setIsCartOpen(true)}
+            >
+              <ShoppingCart size={24} />
+              {cartItems.length > 0 && (
+                <span className="absolute -top-2 -right-2 bg-black text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </header>
 
-      <MobileMenu isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            title="Total Collections"
-            value={formatCurrency(dashboardData.collections)}
-            icon={<TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-300" />}
-            color="bg-purple-100 dark:bg-purple-900"
-            subtext="Updated today"
-          />
-          <StatCard
-            title="Yearly Turnover"
-            value={formatCurrency(dashboardData.turnover)}
-            icon={<TrendingUp className="w-6 h-6 text-green-600 dark:text-green-300" />}
-            color="bg-green-100 dark:bg-green-900"
-            subtext="Annual growth: +12%"
-            subtextColor="text-green-600 dark:text-green-300"
-          />
-          <StatCard
-            title="Received Payments"
-            value={formatCurrency(dashboardData.payments)}
-            icon={<CheckCircle className="w-6 h-6 text-blue-600 dark:text-blue-300" />}
-            color="bg-blue-100 dark:bg-blue-900"
-            subtext="From 124 clients"
-          />
-          <StatCard
-            title="Cash at Hand"
-            value={formatCurrency(dashboardData.cashAtHand)}
-            icon={<TrendingUp className="w-6 h-6 text-yellow-600 dark:text-yellow-300" />}
-            color="bg-yellow-100 dark:bg-yellow-900"
-            subtext="Available balance"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <CaseSummaryCard
-            title="Open Cases"
-            value={formatNumber(dashboardData.openCases)}
-            icon={<Clock className="w-6 h-6 text-red-600 dark:text-red-300" />}
-            color="bg-red-100 dark:bg-red-900"
-            subtext="Pending resolution"
-          />
-          <CaseSummaryCard
-            title="Settled Cases"
-            value={formatNumber(dashboardData.settledCases)}
-            icon={<CheckCircle className="w-6 h-6 text-green-600 dark:text-green-300" />}
-            color="bg-green-100 dark:bg-green-900"
-            subtext="Successfully closed"
-            subtextColor="text-green-600 dark:text-green-300"
-          />
-          <ClientSummaryCard
-            title="Active Clients"
-            value={formatNumber(dashboardData.activeClients)}
-            icon={<User className="w-6 h-6 text-purple-600 dark:text-purple-300" />}
-            color="bg-purple-100 dark:bg-purple-900"
-            subtext="Engaged this month"
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="lg:col-span-2">
-            <ChartCard
-              title="Weekly Financial Activity"
-              icon={<TrendingUp className="w-6 h-6" />}
+      {/* Hero Section */}
+      <section className="bg-gradient-to-r from-gray-900 to-gray-700 text-white py-16 md:py-24">
+        <div className="container mx-auto px-4 flex flex-col md:flex-row items-center">
+          <div className="md:w-1/2 mb-8 md:mb-0">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4">Step Up Your Style</h1>
+            <p className="text-lg md:text-xl text-gray-300 mb-8">Discover our latest footwear collection and elevate your everyday look with premium comfort and style.</p>
+            <a 
+              href="#new-arrivals" 
+              className="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-medium hover:bg-gray-100 transition-colors"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={dashboardData.weeklyActivity}
-                  margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#6b7280' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Line
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#8b5cf6"
-                    strokeWidth={2}
-                    dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 4 }}
-                    activeDot={{ r: 6, fill: '#8b5cf6', stroke: '#fff', strokeWidth: 2 }}
+              Shop Now <ArrowRight size={18} />
+            </a>
+          </div>
+          <div className="md:w-1/2 flex justify-center">
+            <div className="relative w-64 h-64 md:w-80 md:h-80">
+              <div className="absolute inset-0 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full transform rotate-6"></div>
+              <img 
+                src="https://i.pinimg.com/736x/ae/4b/42/ae4b420d78f1c98e6a8e6e3c5a19159c.jpg" 
+                alt="Featured shoe" 
+                className="absolute inset-0 w-full h-full object-cover rounded-full transform -rotate-6"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Product Categories Filter */}
+      <div className="container mx-auto px-4 py-6">
+        <div className="flex flex-wrap gap-2 justify-center">
+          {categories.map((category) => (
+            <button
+              key={category}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                selectedCategory === category
+                  ? "bg-black text-white"
+                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+              }`}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Products Section */}
+      <section className="container mx-auto px-4 py-12">
+        <h2 className="text-3xl font-bold mb-8">
+          {selectedCategory === "All" ? "All Products" : selectedCategory}
+          {searchQuery && ` - Search results for "${searchQuery}"`}
+        </h2>
+        
+        {filteredProducts.length === 0 ? (
+          <div className="text-center py-16">
+            <p className="text-gray-500">No products found. Try adjusting your search or filters.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredProducts.map((product) => (
+              <ProductCard 
+                key={product.id} 
+                product={product} 
+                onAddToCart={handleAddToCart}
+                onViewDetails={handleViewDetails}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Featured Collections Section */}
+      <section className="bg-gray-100 py-16" id="collections">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl font-bold mb-8">Featured Collections</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {collections.map((collection) => (
+              <div 
+                key={collection.id}
+                className="bg-white rounded-lg overflow-hidden group cursor-pointer hover:shadow-lg transition-shadow"
+              >
+                <div className="aspect-[4/3] relative overflow-hidden">
+                  <img 
+                    src={collection.image} 
+                    alt={collection.title}
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </div>
-
-          <div>
-            <PieChartCard
-              title="Case Distribution"
-              icon={<TrendingUp className="w-6 h-6" />}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={dashboardData.casesDistribution}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={60}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {dashboardData.casesDistribution.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<CustomPieTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="flex justify-center mt-2 space-x-4">
-                {dashboardData.casesDistribution.map((entry, index) => (
-                  <div key={index} className="flex items-center">
-                    <div className="w-3 h-3 rounded-full mr-1" style={{ backgroundColor: entry.color }}></div>
-                    <span className="text-xs text-gray-600 dark:text-gray-300">{entry.name}</span>
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-center">
+                    <span className="px-4 py-2 bg-white rounded-full text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                      Explore Collection
+                    </span>
                   </div>
-                ))}
+                </div>
+                <div className="p-4">
+                  <h3 className="text-xl font-bold mb-2">{collection.title}</h3>
+                  <p className="text-gray-600 mb-4">{collection.description}</p>
+                  <a href="#" className="text-sm font-medium flex items-center gap-1 group/link">
+                    Shop Now <ArrowUpRight size={14} className="transition-transform group-hover/link:translate-x-1" />
+                  </a>
+                </div>
               </div>
-            </PieChartCard>
+            ))}
           </div>
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <div className="lg:col-span-2">
-            <ChartCard
-              title="Monthly Revenue Trend"
-              icon={<TrendingUp className="w-6 h-6" />}
+      {/* Newsletter Section */}
+      <section className="py-16 bg-white">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold mb-4">Stay Updated</h2>
+          <p className="text-gray-600 mb-8 max-w-xl mx-auto">Subscribe to our newsletter for exclusive offers, new arrivals, and style inspiration.</p>
+          
+          {isSubscribed ? (
+            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg max-w-md mx-auto">
+              <p className="font-medium">Thank you for subscribing!</p>
+            </div>
+          ) : (
+            <form 
+              onSubmit={handleSubscribe}
+              className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
             >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={dashboardData.monthlyActivity}
-                  margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#6b7280' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#6b7280' }} />
-                  <Tooltip content={<ChartTooltip />} />
-                  <Bar
-                    dataKey="value"
-                    fill="#10b981"
-                    radius={[4, 4, 0, 0]}
-                    animationDuration={1500}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </div>
-
-          <div>
-            <PieChartCard
-              title="Client Sources"
-              icon={<User className="w-6 h-6" />}
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={dashboardData.clientSources}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={40}
-                    outerRadius={60}
-                    paddingAngle={2}
-                    dataKey="value"
-                  >
-                    {dashboardData.clientSources.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip content={<ChartTooltip />} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="flex justify-center mt-2 space-x-4">
-                {dashboardData.clientSources.map((entry, index) => (
-                  <div key={index} className="flex items-center">
-                    <div className="w-3 h-3 rounded-full mr-1" style={{ backgroundColor: entry.color }}></div>
-                    <span className="text-xs text-gray-600 dark:text-gray-300">{entry.name}</span>
-                  </div>
-                ))}
+              <div className="flex-1">
+                <input
+                  type="email"
+                  placeholder="Your email address"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailError) setEmailError(null);
+                  }}
+                  className={`w-full px-4 py-3 border ${emailError ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-black`}
+                />
+                {emailError && <p className="text-red-500 text-sm mt-1 text-left">{emailError}</p>}
               </div>
-            </PieChartCard>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <ProfileCard profile={profile} />
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-100 dark:border-gray-700">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Recent Activity</h3>
-              <button className="text-xs text-purple-600 dark:text-purple-300 hover:text-purple-700 dark:hover:text-purple-200">
-                View All
+              <button
+                type="submit"
+                className="bg-black text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center"
+              >
+                <Mail size={18} className="mr-2" />
+                Subscribe
               </button>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white py-12">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h3 className="text-xl font-bold mb-4">SoleMates</h3>
+              <p className="text-gray-400">Elevating your style with premium footwear since 2023.</p>
             </div>
-            <div className="space-y-4">
-              <div className="flex items-center">
-                <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900 flex items-center justify-center text-purple-600 dark:text-purple-300">
-                  <Clock className="w-5 h-5" />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Weekly report generated</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Today, 9:42 AM</p>
-                </div>
-              </div>
-              <div className="flex items-center">
-                <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center text-green-600 dark:text-green-300">
-                  <User className="w-5 h-5" />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">New client added: TechCorp</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">Yesterday, 2:30 PM</p>
-                </div>
-              </div>
-              <div className="flex items-center">
-                <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300">
-                  <CheckCircle className="w-5 h-5" />
-                </div>
-                <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">Payment received from AlphaInc</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">3 days ago, 11:15 AM</p>
-                </div>
-              </div>
+            <div>
+              <h4 className="font-bold mb-4">Shop</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">New Arrivals</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Featured</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Sale</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Help</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Customer Service</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Shipping & Returns</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Size Guide</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Company</h4>
+              <ul className="space-y-2">
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">About Us</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Sustainability</a></li>
+                <li><a href="#" className="text-gray-400 hover:text-white transition-colors">Careers</a></li>
+              </ul>
             </div>
           </div>
+          <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
+            <p>© 2023 SoleMates. All rights reserved.</p>
+          </div>
         </div>
-      </main>
+      </footer>
+      
+      {/* Modals */}
+      <Modal 
+        product={selectedProduct!} 
+        isOpen={isProductModalOpen} 
+        onClose={() => setIsProductModalOpen(false)} 
+        onAddToCart={handleAddToCart}
+      />
+      
+      <Cart 
+        cartItems={cartItems} 
+        isOpen={isCartOpen} 
+        onClose={() => setIsCartOpen(false)}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveItem={handleRemoveItem}
+        onCheckout={handleCheckout}
+      />
+      
+      <CheckoutModal 
+        isOpen={isCheckoutOpen} 
+        onClose={() => setIsCheckoutOpen(false)} 
+        cartItems={cartItems} 
+        onConfirmOrder={handleConfirmOrder}
+      />
+      
+      {/* Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
-}
+};
 
-export default FinancialDashboard
+export default FashionStore;
 // Zod Schema
 export const Schema = {
-    "commentary": "",
+    "commentary": "Constructing an online fashion store interface with browsing, cart, and subscription features.",
     "template": "nextjs-developer",
-    "title": "",
-    "description": "",
+    "title": "Fashion Store",
+    "description": "An online fashion store interface for browsing footwear and managing a cart.",
     "additional_dependencies": [],
     "has_additional_dependencies": false,
     "install_dependencies_command": "",
