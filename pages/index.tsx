@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { Playfair } from 'next/font/google';
 import { 
   ShoppingCart, 
   Search, 
@@ -11,6 +12,12 @@ import {
   Mail,
   ArrowUpRight
 } from "lucide-react";
+
+const font = Playfair({
+  subsets: ['latin'],
+  weight: ['300','400','500','700'],
+  display: 'swap',
+});
 
 // Define types for our application data structures
 type Product = {
@@ -1042,7 +1049,7 @@ const FashionStore: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className={`min-h-screen bg-gray-50 text-gray-900 ${font.className} font-sans`}>
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
