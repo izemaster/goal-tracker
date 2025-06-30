@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Playfair } from 'next/font/google';
+import { Inter, Playfair } from 'next/font/google';
 import { 
   ShoppingCart, 
   Search, 
@@ -10,16 +10,35 @@ import {
   ArrowRight,
   Check,
   Mail,
-  ArrowUpRight
+  ArrowUpRight,
+  Percent
 } from "lucide-react";
 
-const font = Playfair({
+const playfair = Playfair({
   subsets: ['latin'],
   weight: ['300','400','500','700'],
   display: 'swap',
 });
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300','400','500','600','700'],
+  display: 'swap',})
+
 // Define types for our application data structures
+interface PromoBannerProps {
+  /** Background image URL */
+  imageSrc: string;
+  /** Main headline */
+  title?: string;
+  /** Sub-headline or description */
+  subtitle?: string;
+  /** Button label */
+  buttonText?: string;
+  /** Click handler for the button */
+  onButtonClick?: () => void;
+}
+
 type Product = {
   id: number;
   name: string;
@@ -84,7 +103,7 @@ const products: Product[] = [
     id: 1,
     name: "Floating Highs",
     price: 145,
-    image: "https://i.pinimg.com/736x/98/19/0c/98190c6c5d4995d4d8b31e80985c4b25.jpg",
+    image: "https://sandder.pe/wp-content/uploads/2024/06/AT09-NEGRO-400x400.jpg",
     description: "The iconic high-top silhouette reimagined with floating design elements.",
     category: "New Arrivals",
     sizes: ["6", "7", "8", "9", "10", "11"],
@@ -94,7 +113,7 @@ const products: Product[] = [
     id: 2,
     name: "AeroGlide 9000",
     price: 210,
-    image: "https://i.pinimg.com/736x/f5/24/88/f52488dfbd0e9a7ad5a29b1dafb4dd55.jpg",
+    image: "https://dojiw2m9tvv09.cloudfront.net/33507/product/M_ssw-azm-20710.jpg?58&time=1747084667",
     description: "The ultimate in comfort and style with our revolutionary AeroGlide cushioning.",
     category: "Featured",
     sizes: ["7", "8", "9", "10"],
@@ -104,7 +123,7 @@ const products: Product[] = [
     id: 3,
     name: "TechRunner Pro",
     price: 189,
-    image: "https://i.pinimg.com/736x/ae/4b/42/ae4b420d78f1c98e6a8e6e3c5a19159c.jpg",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRLXnptqKdzjkspgvQVhWFVm6sSFzzn7LI5KQ&s",
     description: "Performance running shoes with cutting-edge tech for ultimate speed and comfort.",
     category: "Featured",
     sizes: ["6", "7", "8", "9", "10", "11", "12"],
@@ -114,7 +133,7 @@ const products: Product[] = [
     id: 4,
     name: "UrbanBreeze Low",
     price: 125,
-    image: "https://i.pinimg.com/736x/f3/25/67/f325676aed2d2f4be2c51a2880c6bd8f.jpg",
+    image: "https://tatoo.ws/cache/l/article/18933/74325.jpg",
     description: "A lightweight urban shoe with maximum comfort and street-ready style.",
     category: "New Arrivals",
     sizes: ["7", "8", "9", "10", "11"],
@@ -124,7 +143,7 @@ const products: Product[] = [
     id: 5,
     name: "LuxWalk 400",
     price: 299,
-    image: "https://i.pinimg.com/736x/b9/43/b0/b943b0edf6e4ebbf28249d39d51c1d5a.jpg",
+    image: "https://res.cloudinary.com/dr9fn4qkg/image/upload/q_auto/w_400/brooks-images/product-img/110447_158_l_wr.png",
     description: "Premium materials and advanced comfort technology for the ultimate luxury experience.",
     category: "Featured",
     sizes: ["8", "9", "10", "11"],
@@ -134,7 +153,7 @@ const products: Product[] = [
     id: 6,
     name: "StreetSlam Dunk",
     price: 165,
-    image: "https://i.pinimg.com/736x/2e/09/1d/2e091d6b1ca1d5c720c5e421a93b8f0e.jpg",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSlMIKCb9-_26YQXcL6E0dIjOOB1G1ck94e_w&s",
     description: "Inspired by court legends, these sneakers bring the energy of the streets to your feet.",
     category: "New Arrivals",
     sizes: ["7", "8", "9", "10"],
@@ -144,7 +163,7 @@ const products: Product[] = [
     id: 7,
     name: "ZenWalker",
     price: 210,
-    image: "https://i.pinimg.com/736x/d8/44/d5/d844d5e3c6c5639e8a3b6b5d4bf585de.jpg",
+    image: "https://s3-us-west-2.amazonaws.com/stackline-product-images/42VL1PN20.jpg",
     description: "A minimalist design that emphasizes comfort and versatility for your everyday needs.",
     category: "Featured",
     sizes: ["6", "7", "8", "9", "10"],
@@ -154,7 +173,7 @@ const products: Product[] = [
     id: 8,
     name: "CityCruiser",
     price: 179,
-    image: "https://i.pinimg.com/736x/c9/37/1a/c9371a0208edf34a12e088c6c0e90d0b.jpg",
+    image: "https://www.amberjack.shop/cdn/shop/files/OG_Chestnut_Left.webp?v=1731346371&width=400",
     description: "Engineered for the urban landscape with durable materials and city-inspired aesthetics.",
     category: "New Arrivals",
     sizes: ["7", "8", "9", "10", "11"],
@@ -924,6 +943,58 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onAddToCart, onViewD
   );
 };
 
+const WhatsNew: React.FC = () => {
+  return (
+    <div className="group bg-white rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg">
+      
+        <div className="bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-centergroup-hover:opacity-100">
+          <span className={`${inter.className} px-4 py-2 bg-white rounded-full text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300`}>
+            See What&apos;s New
+          </span>
+      
+      </div>
+    </div>
+  );
+};
+
+
+
+const PromoBanner: React.FC<PromoBannerProps> = ({
+  imageSrc,
+  title = "Discover your new favorite in our Best Sellers Sale",
+  buttonText = "Shop Collection",
+  onButtonClick,
+}) => (
+  <div className="relative w-full h-96 overflow-hidden">
+    {/* Background image */}
+    <img
+      src={imageSrc}
+      alt=""
+      className="absolute inset-0 w-full h-full object-cover"
+    />
+
+    {/* Dark overlay */}
+    <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4">
+      {/* Content box */}
+      <div className="bg-black bg-opacity-60 text-center px-8 py-6 rounded-lg shadow-lg max-w-md mx-auto">
+        <Percent className="text-white text-3xl mb-4 mx-auto" />
+
+        <h2 className="text-white text-2xl font-semibold leading-snug mb-6">
+          {title}
+        </h2>
+
+        <button
+          onClick={onButtonClick}
+          className="inline-flex items-center text-white border border-white px-5 py-2 rounded-full hover:bg-white hover:text-black transition"
+        >
+          {buttonText}
+          <ArrowRight className="ml-2" />
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
 // Main App Component
 const FashionStore: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -1049,9 +1120,9 @@ const FashionStore: React.FC = () => {
   };
 
   return (
-    <div className={`min-h-screen bg-gray-50 text-gray-900 ${font.className} font-sans`}>
+    <div className={`min-h-screen bg-gray-50 dark:text-white text-gray-900 ${playfair.className} font-sans`}>
       {/* Header */}
-      <header className="bg-white shadow-sm sticky top-0 z-40">
+      <header className="dark:bg-black bg-white shadow-sm sticky top-0 z-40">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <h1 className="text-2xl font-bold">SoleMates</h1>
@@ -1068,7 +1139,7 @@ const FashionStore: React.FC = () => {
               <input
                 type="text"
                 placeholder="Search..."
-                className="bg-gray-100 rounded-full py-2 px-4 pl-10 w-48 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                className="bg-gray-100 dark:bg-slate-700 rounded-full py-2 px-4 pl-10 w-48 focus:outline-none focus:ring-2 focus:ring-gray-300"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -1091,27 +1162,21 @@ const FashionStore: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-gray-900 to-gray-700 text-white py-16 md:py-24">
+      <section className="bg-gradient-to-r from-gray-900 to-gray-700 text-white py-16 md:py-24 relative">
+        <img className="absolute inset-0 w-full h-full object-cover overflow-hidden opacity-20" src="https://media.istockphoto.com/id/1148822167/es/foto/cerca-de-un-tiro-de-zapatos-de-corredor.jpg?s=612x612&w=0&k=20&c=yO6HrBRtqO2bLR-Hoy8awNgese9oM9geEidqCRBbhzA=" alt="Hero background" />
         <div className="container mx-auto px-4 flex flex-col md:flex-row items-center">
           <div className="md:w-1/2 mb-8 md:mb-0">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Step Up Your Style</h1>
-            <p className="text-lg md:text-xl text-gray-300 mb-8">Discover our latest footwear collection and elevate your everyday look with premium comfort and style.</p>
+            <h1 className="text-8xl font-bold mb-4">Step Up Your Style</h1>
+            <p className={`text-lg md:text-xl text-gray-300 mb-8 ${inter.className}`}>Discover our latest footwear collection and elevate your everyday look with premium comfort and style.</p>
             <a 
               href="#new-arrivals" 
-              className="inline-flex items-center gap-2 bg-white text-black px-6 py-3 rounded-full font-medium hover:bg-gray-100 transition-colors"
+              className={`${inter.className} inline-flex items-center border border-white gap-2 bg-transparend text-white px-6 py-3 rounded-full font-medium hover:bg-gray-100 transition-colors`}
             >
-              Shop Now <ArrowRight size={18} />
+              EXPLORE MORE <ArrowRight size={18} />
             </a>
           </div>
           <div className="md:w-1/2 flex justify-center">
-            <div className="relative w-64 h-64 md:w-80 md:h-80">
-              <div className="absolute inset-0 bg-gradient-to-br from-gray-400 to-gray-600 rounded-full transform rotate-6"></div>
-              <img 
-                src="https://i.pinimg.com/736x/ae/4b/42/ae4b420d78f1c98e6a8e6e3c5a19159c.jpg" 
-                alt="Featured shoe" 
-                className="absolute inset-0 w-full h-full object-cover rounded-full transform -rotate-6"
-              />
-            </div>
+            
           </div>
         </div>
       </section>
@@ -1148,6 +1213,8 @@ const FashionStore: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <WhatsNew />
+            <PromoBanner imageSrc="https://media.istockphoto.com/id/1210120932/photo/close-up-of-athletic-woman-putting-on-sneakers.jpg?s=612x612&w=0&k=20&c=U4jBfMvYjX0Jl2qj76z2XiMznGlYB9T7dgbFT7HflDw="/>
             {filteredProducts.map((product) => (
               <ProductCard 
                 key={product.id} 
@@ -1194,11 +1261,16 @@ const FashionStore: React.FC = () => {
           </div>
         </div>
       </section>
-
+      {/* Best Sellers Section */}
+      <section className="bg-white ">
+        <div className="w-full">
+          <img className="w-full  object-fill" src="https://images.pexels.com/photos/9333372/pexels-photo-9333372.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="" />
+        </div>
+      </section>
       {/* Newsletter Section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl font-bold mb-4">Stay Updated</h2>
+          <h2 className={`text-3xl font-400 mb-4 ${inter.className}`}>Subscribe Us</h2>
           <p className="text-gray-600 mb-8 max-w-xl mx-auto">Subscribe to our newsletter for exclusive offers, new arrivals, and style inspiration.</p>
           
           {isSubscribed ? (
@@ -1236,7 +1308,7 @@ const FashionStore: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
+      <footer className="bg-white text-black py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
