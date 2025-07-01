@@ -1,7 +1,7 @@
 import { Montserrat } from "next/font/google";
 import type React from "react";
 import { useState } from "react";
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube, FaChevronRight, FaMinus, FaPlus, FaLinkedin, FaSearch } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaChevronRight, FaLinkedin, FaSearch, FaArrowRight } from "react-icons/fa";
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -39,13 +39,28 @@ const team = [
   {
     name: "Alex Morgan",
     role: "Editor",
-    imgUrl: "https://images.unsplash.com/photo-1531386781132-09d4d8f4d124?q=80&w=1974&auto=format&fit=crop"
+    imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   },
   {
     name: "Emma Wilson",
     role: "Business Analyst",
-    imgUrl: "https://images.unsplash.com/photo-1550989460-0adf9ea622e2?q=80&w=1974&auto=format&fit=crop"
+    imgUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=928&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+  },
+
+  {
+    name: "Emma Wilson",
+    role: "Business Analyst",
+    imgUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
+  
+]
+
+const blogPosts =[
+
+]
+
+const podcasts = [
+
 ]
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
@@ -95,10 +110,9 @@ const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
     return (
       <div
       className={`
-        bg-gray-300 dark:bg-[#302f33]
-        rounded-xl shadow-lg p-4
+        dark:bg-[#302f33]
+        py-4
         flex-col items-center
-        hover:shadow-xl transition-shadow
         cursor-pointer
         max-w-[300px]
       `}
@@ -112,8 +126,8 @@ const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
       </div>
       <div className="flexitems-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold 'text-black dark:text-white">{props.name}</h2>
-          <p>{props.role}</p>
+          <h2 className="text-md font-semibold 'text-black dark:text-white">{props.name}</h2>
+          <p className="text-sm text-gray-500">{props.role}</p>
         </div>
       </div>
     </div>
@@ -165,7 +179,7 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
   return (
     <div
     className={`
-      bg-gray-300 dark:bg-[#302f33]
+      bg-white dark:bg-[#302f33]
       rounded-xl shadow-lg p-4
       flex-col items-center
       hover:shadow-xl transition-shadow
@@ -421,16 +435,20 @@ const MainContent = () => {
           </section>
         </div>
         <div className="space-y-8">
-          <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
+          <section>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Staff Writers</h3>
             <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 sm:space-x-4">
-              <StaffCard role="Journalist" name="Marvin Roy" imgUrl="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <StaffCard role="Journalist" name="Marvin Roy" imgUrl="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <StaffCard role="Journalist" name="Marvin Roy" imgUrl="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <StaffCard role="Journalist" name="Marvin Roy" imgUrl="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
+              {team.map(member => (
+                <StaffCard
+                  key={member.name}
+                  name={member.name}
+                  role={member.role}
+                  imgUrl={member.imgUrl}
+                />))}
+              
             </div>
           </section>
-          <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
+          <section>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Popular Blogs</h3>
             <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 sm:space-x-4">
               <PostCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
@@ -444,6 +462,9 @@ const MainContent = () => {
               <PodcastCard title="Social Media Power: Amplifying your blog's" description="Learn how to leverage social media platforms to increase blog traffic and engagement." imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
               <PodcastCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
               <PodcastCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
+            </div>
+            <div className="w-full text-center mt-6">
+              <button className="bg-red-600 rounded-md text-white px-4 py-2">Browse All Podcasts</button>
             </div>
           </section>
         </div>
@@ -466,10 +487,9 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="bg-[#242424] py-12 mb-8 rounded-lg shadow-lg">
-      <div className="container mx-auto px-4 text-center">
-        <h2 className="text-2xl font-bold text-white mb-4">Get the news in front line by subscribe our latest updates</h2>
-        
+    <section className="bg-[#242424] py-20 mb-8 rounded-lg shadow-lg max-w-[800px] mx-auto">
+      <div className="container mx-auto px-24 text-center">
+        <h2 className="text-xl text-white mb-4">Get the news in front line by subscribe our latest updates</h2>
         <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
           <input
             type="email"
@@ -498,56 +518,52 @@ const Newsletter = () => {
 
 const Footer = () => {
   return (
-    <footer className="bg-[#242424] text-white pt-12 pb-8 border-t border-gray-800">
+    <footer className="bg-[#242424] text-white py-24 border-t border-gray-800">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-8">
-          <div>
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-8">
+          <div className="col-span-2">
             <div className="flex items-center space-x-2 mb-4">
               <span className="font-bold text-xl">NEWS 24</span>
             </div>
-            <p className="text-gray-400 mb-4">
-              Bringing you the latest news, insights, and trends from around the world. Trusted by millions of readers.
-            </p>
-           
-           <h4 className="text-lg font-bold mb-4">Subscribe</h4>
-            <p className="text-gray-400 mb-4">Get the latest news delivered to your inbox.</p>
+            <p className="text-white mb-4">Subscribe to our newsletter</p>
             <div className="flex space-x-2">
               <input
                 type="email"
-                placeholder="Your email"
-                className="px-4 py-2 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 w-full focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="Enter your email..."
+                className="px-4 py-2 rounded-full text-black placeholder-gray-500 w-full focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
-              <button className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors">
-                Join
+              <button className="px-4 py-4 bg-white rounded-full transition-colors">
+                <FaArrowRight className="text-black" />
               </button>
             </div>
+            <p className="text-sm text-white mb-4">From breaking news to thought-provoking opinion pieces our newsletter keeps you informed & engaged</p>
           </div>
           <div>
-            <h4 className="text-lg font-bold mb-4">Categories</h4>
+            <h4 className="text-lg font-bold mb-4">Page</h4>
             <ul className="space-y-2">
               <li>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  World News
+                  About
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Business
+                  News
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Technology
+                  Authors
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Culture
+                  Subscription
                 </a>
               </li>
               <li>
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Sports
+                  Contact us
                 </a>
               </li>
             </ul>
