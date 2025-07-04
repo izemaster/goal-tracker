@@ -1,7 +1,7 @@
 import { Montserrat } from "next/font/google";
 import type React from "react";
 import { useEffect, useState } from "react";
-import {FaSearch, FaArrowRight } from "react-icons/fa";
+import {FaSearch, FaArrowRight, FaFacebook, FaInstagram, FaLinkedin, FaBars, FaTimes} from "react-icons/fa";
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -287,7 +287,7 @@ const SearchInput = ({ setSearchInput }: { setSearchInput: React.Dispatch<React.
     return(
       <>
         <FaSearch/>
-        <input type="text" className="rounded-xl dark:text-black px-3" onChange={(e) => setSearchInput(e.target.value)}/>
+        <input type="text" className="rounded-xl bg-gray-200 dark:bg-gray-white dark:text-black px-3" onChange={(e) => setSearchInput(e.target.value)}/>
       </>
     )
   }
@@ -324,7 +324,7 @@ const PostModal = ({
         <p className="text-sm mt-2 text-gray-500">
           Estimated read time: {post?.estimated} min
         </p>
-        <p className="text-sm mt-2 text-gray-800 dark:text-white">
+        <p className="text-sm mt-2 text-gray-800 dark:text-white py-2">
           {post?.content}
         </p>
       </div>
@@ -339,7 +339,7 @@ const NewsModal = ({ isOpen, onClose, news }: { isOpen: boolean, onClose: () => 
       <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-xl w-full">
         <button onClick={onClose} className="text-sm text-red-500 float-right">Close</button>
         <h2 className="text-2xl font-bold">{news?.title}</h2>
-        <p className="text-gray-600 mb-4">{news?.description}</p>
+        <p className="text-gray-600 mb-4 py-2">{news?.description}</p>
         <p className="text-gray-800 dark:text-gray-300 text-justify">{news?.content}</p>
         <img src={news?.imgUrl} alt={news?.title} className="mt-4 w-full h-64 object-cover rounded" />
       </div>
@@ -365,7 +365,7 @@ const PodcastModal = ({
           Close
         </button>
         <h2 className="text-xl font-bold mb-2">{podcast?.title}</h2>
-        <p className="text-gray-600 mb-4">{podcast?.description}</p>
+        <p className="text-gray-600 mb-4 py-2">{podcast?.description}</p>
         <img
           src={podcast?.imgUrl}
           alt={podcast?.title}
@@ -476,14 +476,14 @@ const NewsCardLatest = (props : {title:string, imgUrl: string, description: stri
     return (
       <article >
         <div
-        onClick={props.onClick}
+        
         className={`
           bg-white dark:bg-slate-800
           inline-flex
           rounded-xl p-4
           flex-col items-center
           hover:shadow-xl transition-shadow
-          cursor-pointer
+          
         `}
       >
         <div className="grid grid-cols-5 gap-4 mb-2">
@@ -496,7 +496,7 @@ const NewsCardLatest = (props : {title:string, imgUrl: string, description: stri
           </div>
           <div className='col-span-3 flex flex-col justify-between w-full'>
             <div>
-              <h2 className='text-lg font-semibold '>{props.title}</h2>
+              <h2 className='text-lg font-semibold cursor-pointer' onClick={props.onClick}>{props.title}</h2>
               <span className='text-gray-500 text-xs dark:text-white'>{props.description}</span>
             </div>
             <div className="flex flex-row justify-between text-gray-600 text-sm">
@@ -523,7 +523,7 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
         rounded-xl
         py-4
         h-full
-        cursor-pointer
+        
         
       `}
     >
@@ -535,7 +535,7 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
         />
       </div>
       <div className="flex flex-col justify-between flex-grow">
-        <h2 className="text-lg font-semibold text-black dark:text-white">
+        <h2 className="text-lg font-semibold text-black dark:text-white cursor-pointer" onClick={props.onClick}>
           {props.title}
         </h2>
         <div className="flex justify-between text-xs py-2 text-gray-500 dark:text-gray-300">
@@ -543,7 +543,7 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
           <span>{props.estimated} min read</span>
         </div>
        <button
-        className="mt-4 px-4 py-1 w-auto self-start text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors"
+        className="cursor-pointer mt-4 px-4 py-1 w-auto self-start text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors"
         onClick={props.onClick}
       >
         Read more
@@ -561,13 +561,13 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
     rounded-xl py-4
     flex flex-col
     items-center
-    cursor-pointer
+    
     w-full
     sm:w-[300px]
     h-[400px]
     
   `}
-  onClick={props.onClick}
+  
 >
   <div className="rounded-xl overflow-hidden h-52 mb-4 w-full">
     <img
@@ -578,12 +578,12 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
   </div>
 
   <div className="flex flex-col items-start justify-start flex-grow w-full px-4 md:px-0">
-    <h2 className="text-lg font-semibold text-black dark:text-white">
+    <h2 className="text-lg font-semibold text-black dark:text-white cursor-pointer" onClick={props.onClick}>
       {props.title}
     </h2>
     <p className="text-sm text-gray-500">{props.description}</p>
     <div className="mt-auto pt-4">
-      <button className="text-black dark:text-white cursor-pointer transition-colors text-sm font-semibold">
+      <button className="text-black dark:text-white cursor-pointer transition-colors text-sm font-semibold" onClick={props.onClick}>
         Listen now
       </button>
     </div>
@@ -592,69 +592,77 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
 
   );
 }
-const Header = ({ setShowToast, setSearchInput }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> , setSearchInput: React.Dispatch<React.SetStateAction<string>>}) => {
+const Header = ({
+  setShowToast,
+  setSearchInput,
+}: {
+  setShowToast: React.Dispatch<React.SetStateAction<boolean>>;
+  setSearchInput: React.Dispatch<React.SetStateAction<string>>;
+}) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navItems = ["About", "Economy", "Style", "Art", "Agency"];
+
   return (
-    <header className={`${montserrat.className} bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800`}>
-      <div className="container  mx-auto px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center space-x-6">
-          <div className="flex items-center space-x-2">
-            <SearchInput setSearchInput={setSearchInput}/>
-          </div>
-          <nav className="hidden md:flex space-x-6">
-            <a
-              href="#"
-              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              onClick={(e) => {
-                e.preventDefault(); 
-                setShowToast(true); 
-              }}
-            >
-              About
-            </a>
-            <a
-              href="#"
-              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              onClick={(e) => {
-                e.preventDefault(); 
-                setShowToast(true); 
-              }}
-            >
-              Economy
-            </a>
-            <a
-              href="#"
-              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              onClick={(e) => {
-                e.preventDefault(); 
-                setShowToast(true); 
-              }}
-            >
-              Style
-            </a>
-            <a
-              href="#"
-              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              onClick={(e) => {
-                e.preventDefault(); 
-                setShowToast(true); 
-              }}
-            >
-              Art
-            </a>
-            <a
-              href="#"
-              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              onClick={(e) => {
-                e.preventDefault(); 
-                setShowToast(true); 
-              }}
-            >
-              Agency
-            </a>
-          </nav>
+    <header className={`${montserrat.className} bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800 `}>
+      <div className="container mx-auto px-4 py-3 flex items-center justify-between max-w-[1200px]">
+        <div className="flex items-center space-x-2">
+          <SearchInput setSearchInput={setSearchInput} />
         </div>
-        
+        <nav className="hidden md:flex space-x-6">
+          {navItems.map((item) => (
+            <a
+              key={item}
+              href="#"
+              className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}
+            >
+              {item}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden md:flex space-x-4 text-gray-600 dark:text-gray-300">
+          <a href="#" className="hover:text-blue-500"><FaFacebook /></a>
+          <a href="#" className="hover:text-blue-400"><FaInstagram /></a>
+          <a href="#" className="hover:text-pink-500"><FaLinkedin /></a>
+        </div>
+
+        <div className="md:hidden">
+          <button onClick={() => setMenuOpen(!menuOpen)} className="text-gray-700 dark:text-gray-300">
+            {menuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
+          </button>
+        </div>
       </div>
+
+      {menuOpen && (
+        <div className="md:hidden px-4 pb-4">
+          <nav className="flex flex-col space-y-2 mt-2 border-t border-gray-200 dark:border-gray-700 pt-4">
+            {navItems.map((item) => (
+              <a
+                key={item}
+                href="#"
+                className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setShowToast(true);
+                  setMenuOpen(false);
+                }}
+              >
+                {item}
+              </a>
+            ))}
+          </nav>
+          <div className="flex space-x-4 mt-4 text-gray-600 dark:text-gray-300">
+            <a href="#" className="hover:text-blue-500"><FaFacebook /></a>
+            <a href="#" className="hover:text-blue-400"><FaInstagram /></a>
+            <a href="#" className="hover:text-pink-500"><FaLinkedin /></a>
+          </div>
+        </div>
+      )}
     </header>
   );
 };
@@ -1051,15 +1059,15 @@ const Footer = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateA
             </ul>
             
           </div>
-          <div className="flex flex-col items-end space-x-4">
+          <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2">
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              facebook_icon
+              <FaFacebook/>
             </a>
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              instagram_icon
+              <FaInstagram/>
             </a>
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              linkedin_icon
+              <FaLinkedin/>
             </a>
           </div>
         </div>
