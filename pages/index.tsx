@@ -1,7 +1,7 @@
 import { Montserrat } from "next/font/google";
 import type React from "react";
-import { useState } from "react";
-import { FaFacebook, FaInstagram, FaChevronRight, FaLinkedin, FaSearch, FaArrowRight } from "react-icons/fa";
+import { useEffect, useState } from "react";
+import {FaSearch, FaArrowRight } from "react-icons/fa";
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -9,57 +9,262 @@ const montserrat = Montserrat({
   display: 'swap',
 });
 
-const news =[
+interface ToastProps {
+  message: string;
+  onClose: () => void;
+  duration?: number;
+}
+interface NewsItem {
+  id: number;
+  title: string;
+  imgUrl: string;
+  description: string;
+  content: string,
+  category: string;
+  date: string;
+  featured: boolean;
+  tagColor?: string;
+}
+
+interface TrendingNewsItem {
+  id: number;
+  title: string;
+  description?: string;
+  content: string,
+  imgUrl?: string;
+  date: string;
+  writer: string;
+}
+
+interface TeamMember {
+  name: string;
+  role: string;
+  imgUrl: string;
+}
+
+interface BlogPost {
+  id: number;
+  title: string;
+  imgUrl: string;
+  content: string,
+  date: string;
+  estimated: number;
+}
+
+interface Podcast {
+  id: number;
+  title: string;
+  description: string;
+  imgUrl: string;
+  audioUrl: string;
+}
+
+const Toast = ({ message, onClose, duration = 3000 }: ToastProps) => {
+  useEffect(() => {
+    const timer = setTimeout(onClose, duration);
+    return () => clearTimeout(timer);
+  }, [onClose, duration]);
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50">
+      <div className="bg-gray-800 dark:bg-gray-500 font-medium text-white px-4 py-4 rounded-lg shadow-lg animate-fadeIn">
+        {message}
+      </div>
+    </div>
+  );
+};
+
+const news :NewsItem[]=[
   {
     id: 1,
     title: "Global Summit 2025: World Leaders Gather for Climate Action",
     imgUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=2069&auto=format&fit=crop",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
     description: "International leaders convene at the Global Summit 2025 to discuss pressing climate issues and strategies for a sustainable future.",
+    category: 'World News',
+    date: 'April 24, 2025',
+    featured: false,
   },
   {
     id: 2,
     title: "Tech Startup Revolutionizes Healthcare with AI-Powered Diagnostics",
-    imgUrl: "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?q=80&w=1887&auto=format&fit=crop",
+    imgUrl: "https://images.unsplash.com/photo-1548092372-0d1bd40894a3?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     description: "Innovative technology by SanMed promises faster and more accurate medical diagnoses.",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    category: 'World News',
+    date: 'April 24, 2025',
+    featured: false,
   },
   {
     id: 3,
-    title: "Stock Markets Hit Record Highs Amid Economic Optimism",
-    imgUrl: "https://images.unsplash.com/photo-1599305445671-ac6c2ad9e0f3?q=80&w=1974&auto=format&fit=crop",
+    title: "Athlete achieves historic win at world championships",
+    imgUrl: "https://images.unsplash.com/photo-1461897104016-0b3b00cc81ee?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    description: "This landmark achievement not only signifies Warren\'s exceptional prowess and dedication but also stands as a testament to the",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    category: 'World News',
+    date: 'April 24, 2025',
+    featured: false,
+  },
+  {
+    id: 4,
+    title: "Exploring the Intrincacies of Markets, Money, and Global Economies",
+    imgUrl: "https://images.unsplash.com/photo-1549693578-d683be217e58?q=80&w=1177&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     description: "Investors react positively to recent economic indicators and corporate earnings.",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    category: 'Economy',
+    date: 'April 24, 2025',
+    featured: true,
+  },
+ {
+    id: 5,
+    title: "A journey Trough Colors, Textures and Trends",
+    imgUrl: "https://images.unsplash.com/photo-1448454050639-2f8d4bf26975?q=80&w=1074&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    description: "Investors react positively to recent economic indicators and corporate earnings.",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    category: 'Style',
+    date: 'April 24, 2025',
+    tagColor: 'bg-blue-500',
+    featured: true,
+  },
+  {
+    id: 6,
+    title: "Inspiring Creativity and Fostering Artistic Expression",
+    imgUrl: "https://images.unsplash.com/photo-1522003374706-1ee629dfab6d?q=80&w=1134&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    description: "Investors react positively to recent economic indicators and corporate earnings.",
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    category: 'Art',
+    tagColor: 'bg-green-500',
+    date: 'April 24, 2025',
+    featured: true,
   },
 ]
 
-const team = [
+const trendingNews:TrendingNewsItem[] = [
+  { id:1,
+    title: 'Tech giants unveil plans for the next generation AI assitants',
+    imgUrl: 'https://images.unsplash.com/photo-1746046936818-8d432ebd3d0e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date:'April 24, 2025',
+    writer: 'Marvin Roy'
+  },
+   {id:2,
+    title: 'Government faces backslash over proposed tax reform legislation',
+    imgUrl: 'https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date:'April 24, 2025',
+    writer: 'Emma Wilson'
+  },
+   {id: 3,
+    title: 'Community health initiative launches campaign to combat childhood',
+    imgUrl: 'https://plus.unsplash.com/premium_photo-1675808577247-2281dc17147a?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date:'April 24, 2025',
+    writer: 'Elizabeth Smith'
+  }
+]
+
+const team : TeamMember[]= [
   {
     name: "Marvin Roy",
-    role: "Journalist",
+    role: "Senior Writer",
     imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   },
   {
     name: "Alex Morgan",
-    role: "Editor",
+    role: "Journalist",
     imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   },
   {
     name: "Emma Wilson",
-    role: "Business Analyst",
-    imgUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=928&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    role: "Publisher",
+    imgUrl: "https://images.unsplash.com/photo-1604904612715-47bf9d9bc670?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   },
 
   {
-    name: "Emma Wilson",
-    role: "Business Analyst",
+    name: "Elizabeth Smith",
+    role: "Content Writer",
     imgUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
   }
   
 ]
 
-const blogPosts =[
+const blogPosts : BlogPost[]=[
+  {
+    id: 1,
+    title: 'How to build a scalable design system from scratch',
+    imgUrl: 'https://plus.unsplash.com/premium_photo-1708996796810-8bd0e0326ddf?q=80&w=834&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  {
+    id:2,
+    title: 'The art of balancing creativity and user experience in design',
+    imgUrl: 'https://plus.unsplash.com/premium_photo-1693842703094-a37be108f3f4?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  {
+    id:3,
+    title: 'The science behind effective call-to-action buttons',
+    imgUrl: 'https://images.unsplash.com/photo-1526045612212-70caf35c14df?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  {
+    id:4,
+    title: '10 must-have features for a modern portfolio website',
+    imgUrl: 'https://images.unsplash.com/photo-1559854036-2409f22a918a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  {
+    id:5,
+    title: 'How to create a seamless user journey on your website',
+    imgUrl: 'https://plus.unsplash.com/premium_photo-1661589354357-f56ddf86a0b4?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  {
+    id:6,
+    title: 'Why mobile-first design is no longer optional',
+    imgUrl: 'https://images.unsplash.com/photo-1534670007418-fbb7f6cf32c3?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    content: "World leaders from over 100 nations convened this week at the Global Summit 2025 to address one of humanity\'s most pressing challenges: climate change. Held in Geneva, the summit fostered high-stakes discussions on global emissions reduction, renewable energy investment, and environmental justice. With a renewed sense of urgency, delegates unveiled a historic framework for international cooperation, committing to accelerated climate goals and equitable resource transition. The event marked a pivotal moment of unity and determination as countries pledged to act decisively in the face of a rapidly warming planet.",
+    date: 'April 10,2025',
+    estimated: 2
+  },
+  
+
 
 ]
 
-const podcasts = [
+const podcasts : Podcast[] = [
+  {
+    id: 1,
+    title: 'Social Media Power: Amplifying Your Blog\'s',
+    description: 'Learn how to leverage social media platforms to increase blog traffic and engagement',
+    imgUrl: 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    audioUrl: 'http://thepodcastexchange.ca/s/Porsche-Macan-July-5-2018-1.mp3',
+  },
+  {
+    id: 2,
+    title: 'SEO Mastery: How to Rank Higher on Google',
+    description: 'Get expert SEO tips to improve your blog\'s visibility and ranking',
+    imgUrl: 'https://plus.unsplash.com/premium_photo-1684356819451-35a6a50ba57e?q=80&w=1084&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    audioUrl: 'http://thepodcastexchange.ca/s/Porsche-Macan-July-5-2018-1.mp3',
+
+  },
+  {
+    id: 3,
+    title: 'Monetizing Your Blog: Turning Passion Into Profit',
+    description: 'Explore top strategies for making money from your blog',
+    imgUrl: 'https://images.unsplash.com/photo-1640550294497-fe9cae1e7f27?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+    audioUrl: 'http://thepodcastexchange.ca/s/Porsche-Macan-July-5-2018-1.mp3',
+  },
 
 ]
 
@@ -75,29 +280,146 @@ const SearchInput = () => {
     return(
       <>
         <FaSearch/>
-        <input type="text"></input>
+        <input type="text" className="rounded-xl dark:text-black px-3"/>
       </>
     )
   }
 
+const PostModal = ({
+  isOpen,
+  onClose,
+  post,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  post: BlogPost|null;
+}) => {
+  if (!isOpen) return null;
 
-const FeaturedNewsCard = (props : {title:string, imgUrl: string, description: string}) => {
   return (
-     <section className="bg-white dark:bg-gray-900 rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-800">
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
+      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-xl w-full">
+        <button
+          onClick={onClose}
+          className="text-sm text-red-500 float-right mb-2"
+        >
+          Close
+        </button>
+        <h2 className="text-2xl font-bold">{post?.title}</h2>
+        <img
+          src={post?.imgUrl}
+          alt={post?.title}
+          className="mt-4 w-full h-64 object-cover rounded"
+        />
+        <p className="text-sm text-gray-600 mt-4">
+          Posted on: <strong>{post?.date}</strong>
+        </p>
+        <p className="text-sm mt-2 text-gray-500">
+          Estimated read time: {post?.estimated} min
+        </p>
+        <p className="text-sm mt-2 text-gray-800 dark:text-white">
+          {post?.content}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+const NewsModal = ({ isOpen, onClose, news }: { isOpen: boolean, onClose: () => void, news: NewsItem|TrendingNewsItem | null }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
+      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-xl w-full">
+        <button onClick={onClose} className="text-sm text-red-500 float-right">Close</button>
+        <h2 className="text-2xl font-bold">{news?.title}</h2>
+        <p className="text-gray-600 mb-4">{news?.description}</p>
+        <p className="text-gray-800 dark:text-gray-300 text-justify">{news?.content}</p>
+        <img src={news?.imgUrl} alt={news?.title} className="mt-4 w-full h-64 object-cover rounded" />
+      </div>
+    </div>
+  );
+};
+
+const PodcastModal = ({
+  isOpen,
+  onClose,
+  podcast,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  podcast: Podcast|null;
+}) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
+      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md w-full">
+        <button onClick={onClose} className="text-sm text-red-500 float-right">
+          Close
+        </button>
+        <h2 className="text-xl font-bold mb-2">{podcast?.title}</h2>
+        <p className="text-gray-600 mb-4">{podcast?.description}</p>
+        <img
+          src={podcast?.imgUrl}
+          alt={podcast?.title}
+          className="w-full h-48 object-cover rounded mb-4"
+        />
+        
+        {podcast?.audioUrl ? (
+          <audio controls className="w-full">
+            <source src={podcast.audioUrl} type="audio/mpeg" />
+            Your browser does not support the audio element.
+          </audio>
+        ) : (
+          <p className="text-sm text-gray-400 italic">
+            Audio player coming soon.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+const TrendingNewsCard = (props : {id:number, title:string, date:string, writer:string, onClick:() => void}) => {
+  return(
+    <article
+      onClick={props.onClick}
+      className="flex space-x-3 hover:bg-gray-50 dark:hover:bg-gray-800 p-3 rounded-lg transition-colors cursor-pointer"
+    >
+      <div className="w-14 h-14 rounded-lg flex items-start justify-center">
+        <div className="bg-red-600 text-white text-xs px-1">{props.id}</div>
+      </div>
+      <div>
+        <h4 className="font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+          {props.title}
+        </h4>
+        <div className="flex flex-row justify-between">
+          <span className="text-xs text-gray-500 dark:text-gray-400">{props.date}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{props.writer}</span>
+        </div>
+        
+      </div>
+    </article>
+  )
+}
+
+const FeaturedNewsCard = (props : {title:string, imgUrl: string, description: string, category:string, titleStyle?: string, tagColor?: string, containerClass?: string, onClick: () => void}) => {
+  return (
+     <section className={`${props.containerClass} bg-white dark:bg-gray-900 rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-800`}>
             <div className="relative h-full">
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent z-10"></div>
               <img
-                src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=2069&auto=format&fit=crop"
+                src={props.imgUrl}
                 alt="Featured news"
                 className="w-full h-full object-cover"
               />
               <div className="absolute bottom-0 left-0 p-8 z-20">
                 <div className="flex items-center space-x-2 mb-2">
-                  <span className="px-3 py-1 bg-blue-600 text-white text-xs rounded-full">Breaking News</span>
-                  <span className="text-white/80 text-sm">2 hours ago</span>
+                  <span className={`px-3 py-1 ${props.tagColor ?? 'bg-red-600'} text-black text-xs font-bold`}>{props.category.toUpperCase()}</span>
                 </div>
-                <h2 className="text-3xl font-bold text-white hover:text-blue-300 transition-colors cursor-pointer">
-                  Global Summit 2025: World Leaders Gather for Climate Action
+                <h2 className={`${props.titleStyle ?? 'text-3xl'}  font-bold text-white hover:text-blue-300 transition-colors cursor-pointer`}  onClick={props.onClick}>
+                  {props.title}
                 </h2>
               </div>
             </div>
@@ -108,63 +430,72 @@ const FeaturedNewsCard = (props : {title:string, imgUrl: string, description: st
 const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
     
     return (
-      <div
-      className={`
-        dark:bg-[#302f33]
-        py-4
-        flex-col items-center
-        cursor-pointer
-        max-w-[300px]
-      `}
-    >
-      <div className="rounded-xl overflow-hidden mb-4">
-        <img
-          src={props.imgUrl}
-          alt=""
-          className="object-cover w-full h-auto"
-        />
-      </div>
-      <div className="flexitems-center justify-between">
-        <div>
-          <h2 className="text-md font-semibold 'text-black dark:text-white">{props.name}</h2>
-          <p className="text-sm text-gray-500">{props.role}</p>
-        </div>
-      </div>
-    </div>
+     <div
+  className={`
+    dark:bg-[#302f33]
+    pb-4
+    rounded-xl
+    flex flex-col
+    justify-between
+    items-center
+    cursor-pointer
+    max-w-[300px]
+    h-full
+  `}
+  
+>
+  <div className="rounded-xl w-full max-h-[400px] overflow-hidden">
+    <img
+      src={props.imgUrl}
+      alt=""
+      className="object-cover w-full h-full"
+    />
+  </div>
+
+  <div className="w-full mt-auto px-4 pt-4">
+    <h2 className="text-md font-semibold text-black dark:text-white">
+      {props.name}
+    </h2>
+    <p className="text-sm text-gray-500">{props.role}</p>
+  </div>
+</div>
+
     );
   }
 
-const NewsCardLatest = (props : {title:string, imgUrl: string, description: string}) => {
+const NewsCardLatest = (props : {title:string, imgUrl: string, description: string, date:string, category:string, onClick : () => void}) => {
     
-    const [selected, setSelected] = useState(false);
+    
     return (
-      <article className={`${selected ? 'border-2 border-[#c7e0af]' : 'border-2 border-transparent'} rounded-xl my-2`}>
+      <article >
         <div
-        onClick={() => {}}
+        onClick={props.onClick}
         className={`
+          bg-white dark:bg-slate-800
           inline-flex
-          ${selected ? 'bg-[#c7e0af] border-4 border-black' : 'bg-gray-200 dark:bg-[#302f33] border-4 border-transparent'}
-          rounded-xl shadow-lg p-4
+          rounded-xl p-4
           flex-col items-center
           hover:shadow-xl transition-shadow
           cursor-pointer
-          
         `}
       >
-        <div className="grid grid-cols-[3fr_9fr_1fr] gap-4 mb-2">
-          <div className='w-[80px] rounded-xl overflow-hidden '>
+        <div className="grid grid-cols-5 gap-4 mb-2">
+          <div className='col-span-2 rounded-xl overflow-hidden h-44'>
             <img
               src={props.imgUrl}
               alt=""
-              className="object-cover h-auto"
+              className="object-contain w-full h-auto rounded-xl"
             />
           </div>
-          <div className='flex flex-col justify-center w-full'>
-            <h2 className={`text-xl font-semibold ${selected ? 'text-black' : 'text-black dark:text-white'}`}>{props.title}</h2>
-            <span className={`${selected ? 'text-black' : 'text-black dark:text-white'}`}>{props.description}</span>
-          </div>
-          <div className='flex items-start mt-4 justify-end'>
-            <FaChevronRight className={`${selected ? 'text-black' : 'text-black dark:text-white'}`}/>
+          <div className='col-span-3 flex flex-col justify-between w-full'>
+            <div>
+              <h2 className='text-lg font-semibold '>{props.title}</h2>
+              <span className='text-gray-500 text-sm dark:text-white'>{props.description}</span>
+            </div>
+            <div className="flex flex-row justify-between text-gray-600 text-sm">
+              <span>{props.category}</span>
+              <span>{props.date}</span>
+            </div>
           </div>
         </div>
         
@@ -174,35 +505,34 @@ const NewsCardLatest = (props : {title:string, imgUrl: string, description: stri
     );
   }
 
-const PostCard = (props : { title: string, date: string, estimated: number, imgUrl: string}) => {
+const PostCard = (props : { title: string, date: string, estimated: number, imgUrl: string, onClick:()=>void}) => {
   
   return (
     <div
     className={`
-      bg-white dark:bg-[#302f33]
-      rounded-xl shadow-lg p-4
+      rounded-xl py-2
       flex-col items-center
-      hover:shadow-xl transition-shadow
       cursor-pointer
-      max-w-[300px]
+      w-full
+      sm:w-[250px]
     `}
   >
-    <div className="rounded-xl overflow-hidden mb-4">
+    <div className="rounded-xl overflow-hidden h-40 mb-4">
       <img
         src={props.imgUrl}
         alt=""
         className="object-cover w-full h-auto"
       />
     </div>
-    <div className="flexitems-center justify-between">
+    <div className="flex flex-col items-start justify-between">
       <div>
-        <h2 className="text-xl font-semibold 'text-black dark:text-white">{props.title}</h2>
+        <h2 className="text-lg font-semibold 'text-black dark:text-white">{props.title}</h2>
       </div>
-      <div className="flex flex-row justify-between">
+      <div className="flex flex-row w-full justify-between text-xs py-4">
         <span>April 10, 2025</span>
         <span>{props.estimated} min read</span>
       </div>
-      <button className="mt-2 px-4 py-2 text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors">
+      <button className="mt-2 px-4 py-1 text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors" onClick={props.onClick}>
         Read more
       </button>
     </div>
@@ -210,42 +540,47 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
   );
 }
 
-const PodcastCard = (props : { title: string, description: string, imgUrl: string}) => {
+const PodcastCard = (props : { title: string, description: string, imgUrl: string, onClick: () => void}) => {
   
   return (
     <div
-    className={`
-      bg-gray-300 dark:bg-[#302f33]
-      rounded-xl shadow-lg p-4
-      flex-col items-center
-      hover:shadow-xl transition-shadow
-      cursor-pointer
-      max-w-[300px]
-    `}
-  >
-    <div className="rounded-xl overflow-hidden mb-4">
-      <img
-        src={props.imgUrl}
-        alt=""
-        className="object-cover w-full h-auto"
-      />
-    </div>
-    <div className="flexitems-center justify-between">
-      <div>
-        <h2 className="text-xl font-semibold 'text-black dark:text-white">{props.title}</h2>
-      </div>
-      <p>{props.description}</p>
-      <button className="text-black cursor-pointer transition-colors">
+  className={`
+    rounded-xl p-4
+    flex flex-col
+    items-center
+    cursor-pointer
+    max-w-[300px]
+    h-[400px]  
+  `}
+  onClick={props.onClick}
+>
+  <div className="rounded-xl overflow-hidden h-52 mb-4 w-full">
+    <img
+      src={props.imgUrl}
+      alt=""
+      className="object-cover w-full h-full"
+    />
+  </div>
+
+  <div className="flex flex-col items-start justify-start flex-grow w-full">
+    <h2 className="text-lg font-semibold text-black dark:text-white">
+      {props.title}
+    </h2>
+    <p className="text-sm text-gray-500">{props.description}</p>
+    <div className="mt-auto pt-4">
+      <button className="text-black dark:text-white cursor-pointer transition-colors text-sm font-semibold">
         Listen now
       </button>
     </div>
   </div>
+</div>
+
   );
 }
-const Header = () => {
+const Header = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> }) => {
   return (
     <header className={`${montserrat.className} bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800`}>
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+      <div className="container  mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
             <SearchInput/>
@@ -254,30 +589,50 @@ const Header = () => {
             <a
               href="#"
               className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault(); 
+                setShowToast(true); 
+              }}
             >
               About
             </a>
             <a
               href="#"
               className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault(); 
+                setShowToast(true); 
+              }}
             >
               Economy
             </a>
             <a
               href="#"
               className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault(); 
+                setShowToast(true); 
+              }}
             >
               Style
             </a>
             <a
               href="#"
               className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault(); 
+                setShowToast(true); 
+              }}
             >
               Art
             </a>
             <a
               href="#"
               className="font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              onClick={(e) => {
+                e.preventDefault(); 
+                setShowToast(true); 
+              }}
             >
               Agency
             </a>
@@ -289,146 +644,90 @@ const Header = () => {
   );
 };
 
-const MainContent = () => {
-  const [email, setEmail] = useState("");
-  const [subscribeSuccess, setSubscribeSuccess] = useState(false);
+const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> }) => {
+  
+  const [selectedNews, setSelectedNews] = useState<NewsItem |TrendingNewsItem| null>(null);
+  const [selectedPodcast, setSelectedPodcast] = useState<Podcast | null>(null);
+  const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+    
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      console.log(`Subscribing email: ${email}`);
-      setSubscribeSuccess(true);
-      setEmail("");
-      setTimeout(() => setSubscribeSuccess(false), 3000);
-    }
-  };
 
   return (
-    <main className="flex-grow container mx-auto px-4 py-8">
+    <main className="flex-grow container max-w-[1200px] mx-auto px-4 py-8">
+      <NewsModal isOpen={!!selectedNews} news={selectedNews} onClose={()=>{setSelectedNews(null)}}/>
+      <PodcastModal isOpen={!!selectedPodcast} podcast={selectedPodcast} onClose={()=>{setSelectedPodcast(null)}}/>
+      <PostModal isOpen={!!selectedPost} post={selectedPost} onClose={()=>{setSelectedPost(null)}}/>
+     
       <div className="w-full text-center">
-        <h1 className="text-[9vh] lg:text-[13vw] font-bold whitespace-nowrap">NEWS 24</h1>
+        <h1 className="text-[9vh] lg:text-[10vw] font-bold whitespace-nowrap">NEWS 24</h1>
       </div>
-        <div className="lg:col-span-2 space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="col-span-2">
-              <FeaturedNewsCard/>
-            </div>
-            <div className="col-span-1 space-y-4">
-              <FeaturedNewsCard/>
-              <FeaturedNewsCard/>
-            </div>
-          </div>
-          
-          <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="col-span-2 space-y-8">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">Latest News</h3>
-                <a href="#" className="text-blue-600 dark:text-blue-400 hover:underline">
-                  View All
-                </a>
+        <div className="lg:col-span-2 space-y-8 mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-y-4 lg:gap-8">
+         
+          {news.filter(item => item.featured)
+            .filter((_, i) => i === 0)
+            .map(item => (
+              <div key={item.id} className="col-span-2">
+                <FeaturedNewsCard
+                    key={item.id}
+                    title={item.title}
+                    category={item.category}
+                    containerClass="h-full"
+                    imgUrl={item.imgUrl || 'https://via.placeholder.com/150'}
+                    description={item.description}
+                    onClick={() => setSelectedNews(item)}/>
               </div>
+            ))
+          }
+          <div className="col-span-1 space-y-2 ">
+            {news.filter(item => item.featured)
+              .filter((_, i) => i > 0 && i < 3)
+              .map(item => (
+                <FeaturedNewsCard 
+                    key={item.id}
+                    title={item.title}
+                    titleStyle='text-md'
+                    tagColor={item.tagColor}
+                    category={item.category}
+                    imgUrl={item.imgUrl || 'https://via.placeholder.com/150'}
+                    description={item.description}
+                    onClick={() => setSelectedNews(item)}/>
+              ))
+            }
+           
+          </div>
+        </div>
+          <section className="grid grid-cols-2 lg:grid-cols-3 gap-8 ">
+            <div className="col-span-3 flex justify-between items-center">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white">Latest News</h3>
+            </div>
+            <div className="col-span-2 space-y-8">
               <div className="space-y-6">
-                {news.map(item => (
+                {news.filter(item => !item.featured).map(item => (
                   <NewsCardLatest
                     key={item.id}
                     title={item.title}
                     description={item.description}
                     imgUrl={item.imgUrl || 'https://via.placeholder.com/150'}
+                    date={item.date}
+                    category={item.category}
+                    onClick={()=>{setSelectedNews(item)}}
                   />
                 ))}
               </div>
+              <div>
+                <button className="border text-red-600 border-red-600 px-4 py-2 rounded-sm" onClick={() => setShowToast(true)}>
+                  View All
+                </button>
+              </div>
             </div>
-            <div>
-              <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
+            <div className="col-span-2 lg:col-span-1">
+              <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800 ">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Trending News</h3>
                 <div className="space-y-4">
-                  <a
-                    href="#"
-                    className="flex space-x-3 hover:bg-gray-50 dark:hover:bg-gray-800 p-3 rounded-lg transition-colors"
-                  >
-                    <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-blue-600 dark:text-blue-400"
-                      >
-                        <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path>
-                        <path d="M10 9h4v6h-4z"></path>
-                        <path d="M10 15h4"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                        Tech Talk: The Future of AI
-                      </h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">45 min • 2 days ago</p>
-                    </div>
-                  </a>
-                  <a
-                    href="#"
-                    className="flex space-x-3 hover:bg-gray-50 dark:hover:bg-gray-800 p-3 rounded-lg transition-colors"
-                  >
-                    <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-blue-600 dark:text-blue-400"
-                      >
-                        <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path>
-                        <path d="M10 9h4v6h-4z"></path>
-                        <path d="M10 15h4"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                        Business Insights: Navigating the Market
-                      </h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">30 min • 1 week ago</p>
-                    </div>
-                  </a>
-                  <a
-                    href="#"
-                    className="flex space-x-3 hover:bg-gray-50 dark:hover:bg-gray-800 p-3 rounded-lg transition-colors"
-                  >
-                    <div className="w-14 h-14 bg-gray-100 dark:bg-gray-800 rounded-lg flex items-center justify-center">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-blue-600 dark:text-blue-400"
-                      >
-                        <path d="M12 2a10 10 0 0 1 10 10c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path>
-                        <path d="M10 9h4v6h-4z"></path>
-                        <path d="M10 15h4"></path>
-                      </svg>
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                        World Stage: Global Politics Discussion
-                      </h4>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">60 min • 3 days ago</p>
-                    </div>
-                  </a>
+                  {trendingNews.map(item => (
+                    <TrendingNewsCard id={item.id} key={item.id} title={item.title} writer={item.writer} date={item.date} onClick={() => setSelectedNews(item)}/>
+                  ))}
                 </div>
               </section>
             </div>
@@ -437,34 +736,41 @@ const MainContent = () => {
         <div className="space-y-8">
           <section>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Staff Writers</h3>
-            <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 sm:space-x-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {team.map(member => (
                 <StaffCard
                   key={member.name}
                   name={member.name}
                   role={member.role}
                   imgUrl={member.imgUrl}
+                  
                 />))}
-              
             </div>
           </section>
           <section>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Popular Blogs</h3>
-            <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 sm:space-x-4">
-              <PostCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <PostCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <PostCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              {blogPosts.map(post => (
+                <PostCard key={post.id} title={post.title} imgUrl={post.imgUrl} date={post.date} estimated={post.estimated} onClick={()=>setSelectedPost(post)}/>
+              ))}
             </div>
           </section>
           <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Latest Podcast</h3>
-            <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 sm:space-x-4">
-              <PodcastCard title="Social Media Power: Amplifying your blog's" description="Learn how to leverage social media platforms to increase blog traffic and engagement." imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <PodcastCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
-              <PodcastCard title="How to build a scalable design" imgUrl="https://plus.unsplash.com/premium_photo-1672362975214-48328210ca47?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"/>
+            <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 ">
+              {
+                podcasts.map(podcast => (
+                  <PodcastCard 
+                    key={podcast.id}
+                    title={podcast.title} 
+                    description={podcast.description} 
+                    imgUrl={podcast.imgUrl}
+                    onClick={()=>setSelectedPodcast(podcast)}/>    
+                ))
+              }
             </div>
             <div className="w-full text-center mt-6">
-              <button className="bg-red-600 rounded-md text-white px-4 py-2">Browse All Podcasts</button>
+              <button className="bg-red-600 rounded-md text-white px-4 py-2" onClick={() => setShowToast(true)}>Browse All Podcasts</button>
             </div>
           </section>
         </div>
@@ -508,7 +814,7 @@ const Newsletter = () => {
         </form>
         {subscribeSuccess && (
           <p className="mt-4 text-sm text-white/80">
-            Thank you for subscribing! We'll send you the latest updates.
+            Thank you for subscribing! We&apos;ll send you the latest updates.
           </p>
         )}
       </div>
@@ -516,84 +822,166 @@ const Newsletter = () => {
   );
 };
 
-const Footer = () => {
+const Footer = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> }) => {
+  const [email, setEmail] = useState("");
+  const [subscribeSuccess, setSubscribeSuccess] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      console.log(`Subscribing email: ${email}`);
+      setSubscribeSuccess(true);
+      setEmail("");
+      setTimeout(() => setSubscribeSuccess(false), 3000);
+    }
+  };
   return (
-    <footer className="bg-[#242424] text-white py-24 border-t border-gray-800">
+    <footer className={`bg-[#242424] text-white py-24 border-t border-gray-800 ${montserrat.className}`}>
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-8">
-          <div className="col-span-2">
+          <div className="col-span-2 pr-20">
             <div className="flex items-center space-x-2 mb-4">
               <span className="font-bold text-xl">NEWS 24</span>
             </div>
-            <p className="text-white mb-4">Subscribe to our newsletter</p>
-            <div className="flex space-x-2">
-              <input
-                type="email"
-                placeholder="Enter your email..."
-                className="px-4 py-2 rounded-full text-black placeholder-gray-500 w-full focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-              <button className="px-4 py-4 bg-white rounded-full transition-colors">
-                <FaArrowRight className="text-black" />
-              </button>
+            <p className="text-white mb-4 text-sm">Subscribe to our newsletter</p>
+            <div>
+              <form onSubmit={handleSubmit} className="flex space-x-2">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email..."
+                  className="px-4 py-2 h-8 rounded-full text-black placeholder-gray-500 w-full focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  required
+                />
+                <button className="px-2 py-2 bg-white rounded-full transition-colors" type="submit">
+                  <FaArrowRight className="text-black" />
+                </button>
+              </form>
             </div>
-            <p className="text-sm text-white mb-4">From breaking news to thought-provoking opinion pieces our newsletter keeps you informed & engaged</p>
+            {subscribeSuccess && (
+                <p className="mt-4 text-sm text-white/80">
+                  Thank you for subscribing! We&apos;ll send you the latest updates.
+                </p>
+              )}
+            <p className="text-xs text-white mb-4 mt-4">From breaking news to thought-provoking opinion pieces our newsletter keeps you informed & engaged</p>
           </div>
           <div>
             <h4 className="text-lg font-bold mb-4">Page</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   About
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   News
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   Authors
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   Subscription
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   Contact us
                 </a>
               </li>
             </ul>
           </div>
           <div>
-            <h4 className="text-lg font-bold mb-4">Company</h4>
+            <h4 className="text-lg font-bold mb-4">Categories</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  About Us
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Business
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Careers
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Technology
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Contact
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Sports
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Privacy Policy
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Health
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Terms of Service
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Politics
+                </a>
+              </li>
+              <li>
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  World News
                 </a>
               </li>
             </ul>
@@ -602,42 +990,57 @@ const Footer = () => {
             <h4 className="text-lg font-bold mb-4">Resources</h4>
             <ul className="space-y-2">
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Careers
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Contact
-                </a>
-              </li>
-              <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
                   Privacy Policy
                 </a>
               </li>
               <li>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  Terms of Service
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Advertise
+                </a>
+              </li>
+              <li>
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  Terms  & Conditions
+                </a>
+              </li>
+              <li>
+                <a href="#" 
+                  className="text-gray-400 hover:text-white transition-colors" 
+                  onClick={(e) => {
+                  e.preventDefault(); 
+                  setShowToast(true); 
+                }}>
+                  License
                 </a>
               </li>
             </ul>
             
           </div>
-          <div className="flex flex-col space-x-4">
+          <div className="flex flex-col items-end space-x-4">
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              <FaFacebook size={20} />
+              facebook_icon
             </a>
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              <FaInstagram size={20} />
+              instagram_icon
             </a>
             <a href="#" className="text-gray-400 hover:text-white transition-colors">
-              <FaLinkedin size={20} />
+              linkedin_icon
             </a>
           </div>
         </div>
@@ -647,12 +1050,20 @@ const Footer = () => {
 };
 
 const NewsPortal = () => {
+  const [showToast, setShowToast] = useState(false);
+
   return (
     <Layout>
-      <Header />
-      <MainContent />
+      <Header setShowToast={setShowToast}/>
+      <MainContent setShowToast={setShowToast}/>
       <Newsletter />
-      <Footer />
+      <Footer setShowToast={setShowToast}/>
+      {showToast && (
+        <Toast
+          message="Coming soon!"
+          onClose={() => setShowToast(false)}
+        />
+      )} 
     </Layout>
   );
 };
