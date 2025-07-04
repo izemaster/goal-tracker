@@ -9,6 +9,13 @@ const montserrat = Montserrat({
   display: 'swap',
 });
 
+type FilterContentFn = <T>(
+  items: T[],
+  fields: (keyof {
+    [K in keyof T as T[K] extends string ? K : never]: T[K];
+  })[]
+) => T[];
+
 interface ToastProps {
   message: string;
   onClose: () => void;
@@ -276,11 +283,11 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-const SearchInput = () => {
+const SearchInput = ({ setSearchInput }: { setSearchInput: React.Dispatch<React.SetStateAction<string>>}) => {
     return(
       <>
         <FaSearch/>
-        <input type="text" className="rounded-xl dark:text-black px-3"/>
+        <input type="text" className="rounded-xl dark:text-black px-3" onChange={(e) => setSearchInput(e.target.value)}/>
       </>
     )
   }
@@ -490,7 +497,7 @@ const NewsCardLatest = (props : {title:string, imgUrl: string, description: stri
           <div className='col-span-3 flex flex-col justify-between w-full'>
             <div>
               <h2 className='text-lg font-semibold '>{props.title}</h2>
-              <span className='text-gray-500 text-sm dark:text-white'>{props.description}</span>
+              <span className='text-gray-500 text-xs dark:text-white'>{props.description}</span>
             </div>
             <div className="flex flex-row justify-between text-gray-600 text-sm">
               <span>{props.category}</span>
@@ -509,34 +516,40 @@ const PostCard = (props : { title: string, date: string, estimated: number, imgU
   
   return (
     <div
-    className={`
-      rounded-xl py-2
-      flex-col items-center
-      cursor-pointer
-      w-full
-      sm:w-[250px]
-    `}
-  >
-    <div className="rounded-xl overflow-hidden h-40 mb-4">
-      <img
-        src={props.imgUrl}
-        alt=""
-        className="object-cover w-full h-auto"
-      />
-    </div>
-    <div className="flex flex-col items-start justify-between">
-      <div>
-        <h2 className="text-lg font-semibold 'text-black dark:text-white">{props.title}</h2>
+      className={`
+        flex flex-col
+        justify-between
+        
+        rounded-xl
+        py-4
+        h-full
+        cursor-pointer
+        
+      `}
+    >
+      <div className="w-full h-40 mb-4 overflow-hidden rounded-xl">
+        <img
+          src={props.imgUrl}
+          alt=""
+          className="w-full h-full object-cover"
+        />
       </div>
-      <div className="flex flex-row w-full justify-between text-xs py-4">
-        <span>April 10, 2025</span>
-        <span>{props.estimated} min read</span>
-      </div>
-      <button className="mt-2 px-4 py-1 text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors" onClick={props.onClick}>
+      <div className="flex flex-col justify-between flex-grow">
+        <h2 className="text-lg font-semibold text-black dark:text-white">
+          {props.title}
+        </h2>
+        <div className="flex justify-between text-xs py-2 text-gray-500 dark:text-gray-300">
+          <span>{props.date}</span>
+          <span>{props.estimated} min read</span>
+        </div>
+       <button
+        className="mt-4 px-4 py-1 w-auto self-start text-red-600 border border-red-600 bg-transparent rounded-3xl hover:bg-red-600 hover:text-white transition-colors"
+        onClick={props.onClick}
+      >
         Read more
       </button>
+      </div>
     </div>
-  </div>
   );
 }
 
@@ -545,12 +558,14 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
   return (
     <div
   className={`
-    rounded-xl p-4
+    rounded-xl py-4
     flex flex-col
     items-center
     cursor-pointer
-    max-w-[300px]
-    h-[400px]  
+    w-full
+    sm:w-[300px]
+    h-[400px]
+    
   `}
   onClick={props.onClick}
 >
@@ -562,7 +577,7 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
     />
   </div>
 
-  <div className="flex flex-col items-start justify-start flex-grow w-full">
+  <div className="flex flex-col items-start justify-start flex-grow w-full px-4 md:px-0">
     <h2 className="text-lg font-semibold text-black dark:text-white">
       {props.title}
     </h2>
@@ -577,13 +592,13 @@ const PodcastCard = (props : { title: string, description: string, imgUrl: strin
 
   );
 }
-const Header = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> }) => {
+const Header = ({ setShowToast, setSearchInput }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> , setSearchInput: React.Dispatch<React.SetStateAction<string>>}) => {
   return (
     <header className={`${montserrat.className} bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-50 border-b border-gray-100 dark:border-gray-800`}>
       <div className="container  mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
-            <SearchInput/>
+            <SearchInput setSearchInput={setSearchInput}/>
           </div>
           <nav className="hidden md:flex space-x-6">
             <a
@@ -644,12 +659,15 @@ const Header = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateA
   );
 };
 
-const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>> }) => {
+const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Dispatch<React.SetStateAction<boolean>>, filterContent: FilterContentFn  }) => {
   
   const [selectedNews, setSelectedNews] = useState<NewsItem |TrendingNewsItem| null>(null);
   const [selectedPodcast, setSelectedPodcast] = useState<Podcast | null>(null);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
-    
+  const filteredPosts = filterContent<BlogPost>(blogPosts, ['title']);
+  const filteredNews = filterContent<NewsItem>(news, ['title', 'description']);
+  const filteredTrendingNews = filterContent<TrendingNewsItem>(trendingNews, ['title']);
+  const filteredPodcasts = filterContent<Podcast>(podcasts, ['title','description']);
 
 
   return (
@@ -703,7 +721,7 @@ const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetS
             </div>
             <div className="col-span-2 space-y-8">
               <div className="space-y-6">
-                {news.filter(item => !item.featured).map(item => (
+                {filteredNews.length > 0 ? filteredNews.filter(item => !item.featured).map(item => (
                   <NewsCardLatest
                     key={item.id}
                     title={item.title}
@@ -713,7 +731,7 @@ const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetS
                     category={item.category}
                     onClick={()=>{setSelectedNews(item)}}
                   />
-                ))}
+                )) : 'No results'}
               </div>
               <div>
                 <button className="border text-red-600 border-red-600 px-4 py-2 rounded-sm" onClick={() => setShowToast(true)}>
@@ -725,9 +743,9 @@ const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetS
               <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800 ">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Trending News</h3>
                 <div className="space-y-4">
-                  {trendingNews.map(item => (
+                  {filteredTrendingNews.length > 0 ? filteredTrendingNews.map(item => (
                     <TrendingNewsCard id={item.id} key={item.id} title={item.title} writer={item.writer} date={item.date} onClick={() => setSelectedNews(item)}/>
-                  ))}
+                  )) : 'No results'}
                 </div>
               </section>
             </div>
@@ -750,23 +768,24 @@ const MainContent = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetS
           <section>
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Popular Blogs</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
-              {blogPosts.map(post => (
+              {filteredPosts.length > 0 ? filteredPosts.map(post => (
                 <PostCard key={post.id} title={post.title} imgUrl={post.imgUrl} date={post.date} estimated={post.estimated} onClick={()=>setSelectedPost(post)}/>
-              ))}
+              )) : 'No results'}
             </div>
           </section>
-          <section className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
+          <section className="py-6 rounded-xl">
             <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Latest Podcast</h3>
             <div className="space-y-4 flex flex-col sm:flex-row sm:space-x-4 sm:space-y-0 ">
               {
-                podcasts.map(podcast => (
+                filteredPodcasts.length > 0 ?
+                filteredPodcasts.map(podcast => (
                   <PodcastCard 
                     key={podcast.id}
                     title={podcast.title} 
                     description={podcast.description} 
                     imgUrl={podcast.imgUrl}
                     onClick={()=>setSelectedPodcast(podcast)}/>    
-                ))
+                )) : 'No results'
               }
             </div>
             <div className="w-full text-center mt-6">
@@ -1051,11 +1070,20 @@ const Footer = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateA
 
 const NewsPortal = () => {
   const [showToast, setShowToast] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
+  const filterContent : FilterContentFn = (items, fields) => {
+  return items.filter((item) =>
+    fields.some((field) => {
+      const value = item[field as keyof typeof item];
+      return typeof value === 'string' && value.toLowerCase().includes(searchInput.toLowerCase());
+    })
+  );
+};
 
   return (
     <Layout>
-      <Header setShowToast={setShowToast}/>
-      <MainContent setShowToast={setShowToast}/>
+      <Header setShowToast={setShowToast} setSearchInput={setSearchInput}/>
+      <MainContent setShowToast={setShowToast} filterContent={filterContent}/>
       <Newsletter />
       <Footer setShowToast={setShowToast}/>
       {showToast && (
