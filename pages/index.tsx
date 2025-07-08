@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { Montserrat } from "next/font/google";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -47,6 +48,7 @@ interface TeamMember {
   name: string;
   role: string;
   imgUrl: string;
+  bio: string;
 }
 
 interface BlogPost {
@@ -170,30 +172,33 @@ const trendingNews:TrendingNewsItem[] = [
   }
 ]
 
-const team : TeamMember[]= [
+const team: TeamMember[] = [
   {
     name: "Marvin Roy",
     role: "Senior Writer",
-    imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    bio: "Marvin brings over a decade of editorial experience and a sharp eye for storytelling that resonates with readers."
   },
   {
     name: "Alex Morgan",
     role: "Journalist",
-    imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    bio: "Alex covers breaking news and human-interest stories with depth, clarity, and a strong commitment to facts."
   },
   {
     name: "Emma Wilson",
     role: "Publisher",
-    imgUrl: "https://images.unsplash.com/photo-1604904612715-47bf9d9bc670?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    imgUrl: "https://images.unsplash.com/photo-1604904612715-47bf9d9bc670?q=80&w=774&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    bio: "Emma leads our publishing operations, ensuring timely and polished delivery of content across all platforms."
   },
-
   {
     name: "Elizabeth Smith",
     role: "Content Writer",
-    imgUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    imgUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=776&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    bio: "Elizabeth crafts engaging and informative content with a focus on audience connection and SEO best practices."
   }
-  
-]
+];
+
 
 const blogPosts : BlogPost[]=[
   {
@@ -291,6 +296,45 @@ const SearchInput = ({ setSearchInput }: { setSearchInput: React.Dispatch<React.
       </>
     )
   }
+
+  const StaffModal = ({
+  isOpen,
+  onClose,
+  staff,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  staff: TeamMember | null;
+}) => {
+  if (!isOpen || !staff) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div
+        className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 max-w-md w-full relative"
+      >
+        <button
+          onClick={onClose}
+          className="text-sm text-red-500 float-right mb-2"
+        >
+          Close
+        </button>
+        <div className="flex items-center space-x-4 mb-4">
+          <img
+            src={staff.imgUrl}
+            alt={staff.name}
+            className="w-40 h-40 rounded-full object-cover object-top"
+          />
+          <div>
+            <h2 className="text-lg font-bold text-gray-800 dark:text-white">{staff.name}</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-300">{staff.role}</p>
+          </div>
+        </div>
+        <p className="text-sm text-gray-600 dark:text-gray-200">{staff.bio}</p>
+      </div>
+    </div>
+  );
+};
 
 const PostModal = ({
   isOpen,
@@ -434,7 +478,7 @@ const FeaturedNewsCard = (props : {title:string, imgUrl: string, description: st
   )
 }
 
-const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
+const StaffCard = (props : { name: string, role: string, imgUrl: string, onClick:() => void}) => {
     
     return (
      <div
@@ -451,7 +495,7 @@ const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
   `}
   
 >
-  <div className="rounded-xl w-full max-h-[400px] overflow-hidden">
+  <div className="rounded-xl w-full max-h-[400px] overflow-hidden" onClick={props.onClick}>
     <img
       src={props.imgUrl}
       alt=""
@@ -460,7 +504,7 @@ const StaffCard = (props : { name: string, role: string, imgUrl: string}) => {
   </div>
 
   <div className="w-full mt-auto px-4 pt-4">
-    <h2 className="text-md font-semibold text-black dark:text-white">
+    <h2 className="text-md font-semibold text-black dark:text-white" onClick={props.onClick}>
       {props.name}
     </h2>
     <p className="text-sm text-gray-500">{props.role}</p>
@@ -626,9 +670,30 @@ const Header = ({
         </nav>
 
         <div className="hidden md:flex space-x-4 text-gray-600 dark:text-gray-300">
-          <a href="#" className="hover:text-blue-500"><FaFacebook /></a>
-          <a href="#" className="hover:text-blue-400"><FaInstagram /></a>
-          <a href="#" className="hover:text-pink-500"><FaLinkedin /></a>
+          <a href="#" 
+            onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}
+            className="hover:text-blue-500">
+            <FaFacebook />
+          </a>
+          <a 
+            href="#" 
+            className="hover:text-blue-400"
+            onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
+            <FaInstagram />
+          </a>
+          <a href="#" onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }} 
+              className="hover:text-pink-500">
+            <FaLinkedin />
+          </a>
         </div>
 
         <div className="md:hidden">
@@ -657,9 +722,30 @@ const Header = ({
             ))}
           </nav>
           <div className="flex space-x-4 mt-4 text-gray-600 dark:text-gray-300">
-            <a href="#" className="hover:text-blue-500"><FaFacebook /></a>
-            <a href="#" className="hover:text-blue-400"><FaInstagram /></a>
-            <a href="#" className="hover:text-pink-500"><FaLinkedin /></a>
+            <a href="#" 
+              className="hover:text-blue-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
+              <FaFacebook />
+            </a>
+            <a href="#" 
+              className="hover:text-blue-400" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
+                <FaInstagram />
+            </a>
+            <a href="#" 
+              className="hover:text-pink-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
+                <FaLinkedin />
+            </a>
           </div>
         </div>
       )}
@@ -672,17 +758,19 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
   const [selectedNews, setSelectedNews] = useState<NewsItem |TrendingNewsItem| null>(null);
   const [selectedPodcast, setSelectedPodcast] = useState<Podcast | null>(null);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const [selectedStaff, setSelectedStaff] = useState<TeamMember | null>(null);
   const filteredPosts = filterContent<BlogPost>(blogPosts, ['title']);
   const filteredNews = filterContent<NewsItem>(news, ['title', 'description']);
   const filteredTrendingNews = filterContent<TrendingNewsItem>(trendingNews, ['title']);
   const filteredPodcasts = filterContent<Podcast>(podcasts, ['title','description']);
-
+  const featuredNews = filteredNews.filter(item => item.featured)
 
   return (
     <main className="flex-grow container max-w-[1200px] mx-auto px-4 py-8">
       <NewsModal isOpen={!!selectedNews} news={selectedNews} onClose={()=>{setSelectedNews(null)}}/>
       <PodcastModal isOpen={!!selectedPodcast} podcast={selectedPodcast} onClose={()=>{setSelectedPodcast(null)}}/>
       <PostModal isOpen={!!selectedPost} post={selectedPost} onClose={()=>{setSelectedPost(null)}}/>
+      <StaffModal isOpen={!!selectedStaff} staff={selectedStaff} onClose={()=>setSelectedStaff(null)}/>
      
       <div className="w-full text-center">
         <h1 className="text-[9vh] lg:text-[10vw] font-bold whitespace-nowrap">NEWS 24</h1>
@@ -690,7 +778,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
         <div className="lg:col-span-2 space-y-8 mb-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-y-4 lg:gap-8">
          
-          {news.filter(item => item.featured)
+          {featuredNews
             .filter((_, i) => i === 0)
             .map(item => (
               <div key={item.id} className="col-span-2">
@@ -706,7 +794,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
             ))
           }
           <div className="col-span-1 space-y-2 ">
-            {news.filter(item => item.featured)
+            {featuredNews
               .filter((_, i) => i > 0 && i < 3)
               .map(item => (
                 <FeaturedNewsCard 
@@ -769,6 +857,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
                   name={member.name}
                   role={member.role}
                   imgUrl={member.imgUrl}
+                  onClick={() => setSelectedStaff(member)}
                   
                 />))}
             </div>
@@ -1060,13 +1149,28 @@ const Footer = ({ setShowToast }: { setShowToast: React.Dispatch<React.SetStateA
             
           </div>
           <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2">
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">
+            <a href="#" 
+              className="text-gray-400 hover:text-white transition-colors" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
               <FaFacebook/>
             </a>
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">
+            <a href="#" 
+              className="text-gray-400 hover:text-white transition-colors" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
               <FaInstagram/>
             </a>
-            <a href="#" className="text-gray-400 hover:text-white transition-colors">
+            <a href="#" 
+              className="text-gray-400 hover:text-white transition-colors" 
+              onClick={(e) => {
+                e.preventDefault();
+                setShowToast(true);
+              }}>
               <FaLinkedin/>
             </a>
           </div>
