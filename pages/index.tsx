@@ -348,7 +348,7 @@ const PostModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
-    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+    <div className="relative w-full max-w-xl mx-auto my-12 px-4">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button
           onClick={onClose}
@@ -381,7 +381,7 @@ const NewsModal = ({ isOpen, onClose, news }: { isOpen: boolean, onClose: () => 
   if (!isOpen) return null;
   return (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
-    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+    <div className="relative w-full max-w-xl mx-auto my-12 px-4">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button onClick={onClose} className="text-sm text-red-500 float-right">Close</button>
         <h2 className="text-2xl font-bold">{news?.title}</h2>
@@ -407,7 +407,7 @@ const PodcastModal = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
-    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+    <div className="relative w-full max-w-xl mx-auto my-12 px-4">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button onClick={onClose} className="text-sm text-red-500 float-right">
           Close
