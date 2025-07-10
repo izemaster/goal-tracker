@@ -514,47 +514,55 @@ const StaffCard = (props : { name: string, role: string, imgUrl: string, onClick
     );
   }
 
-const NewsCardLatest = (props : {title:string, imgUrl: string, description: string, date:string, category:string, onClick : () => void}) => {
-    
-    
-    return (
-      <article >
-        <div
-        
-        className={`
-          bg-white dark:bg-slate-800
-          inline-flex
-          rounded-xl p-4
-          flex-col items-center
-          hover:shadow-xl transition-shadow
-          
-        `}
-      >
-        <div className="grid grid-cols-5 gap-4 mb-2">
-          <div className='col-span-2 rounded-xl overflow-hidden h-44'>
-            <img
-              src={props.imgUrl}
-              alt=""
-              className="object-contain w-full h-auto rounded-xl"
-            />
+const NewsCardLatest = ({
+  title,
+  imgUrl,
+  description,
+  date,
+  category,
+  onClick,
+}: {
+  title: string;
+  imgUrl: string;
+  description: string;
+  date: string;
+  category: string;
+  onClick: () => void;
+}) => {
+  return (
+    <article className="bg-white dark:bg-slate-800 rounded-xl p-4 hover:shadow-xl transition-shadow cursor-pointer">
+      <div className="flex flex-col sm:grid sm:grid-cols-5 gap-4">
+        {/* Image */}
+        <div className="w-full sm:col-span-2 h-48 sm:h-44 rounded-xl overflow-hidden">
+          <img
+            src={imgUrl}
+            alt={title}
+            className="w-full h-full object-cover rounded-xl"
+          />
+        </div>
+
+        {/* Text Content */}
+        <div className="flex flex-col justify-between sm:col-span-3 w-full">
+          <div>
+            <h2
+              className="text-lg font-semibold text-black dark:text-white mb-1"
+              onClick={onClick}
+            >
+              {title}
+            </h2>
+            <p className="text-sm text-gray-500 dark:text-gray-300 mb-2">
+              {description}
+            </p>
           </div>
-          <div className='col-span-3 flex flex-col justify-between w-full'>
-            <div>
-              <h2 className='text-lg font-semibold cursor-pointer' onClick={props.onClick}>{props.title}</h2>
-              <span className='text-gray-500 text-xs dark:text-white'>{props.description}</span>
-            </div>
-            <div className="flex flex-row justify-between text-gray-600 text-sm">
-              <span>{props.category}</span>
-              <span>{props.date}</span>
-            </div>
+          <div className="flex justify-between text-xs text-gray-600 dark:text-gray-400">
+            <span>{category}</span>
+            <span>{date}</span>
           </div>
         </div>
-        
-        
       </div>
     </article>
-    );
-  }
+  );
+};
 
 const PostCard = (props : { title: string, date: string, estimated: number, imgUrl: string, onClick:()=>void}) => {
   
@@ -811,7 +819,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
            
           </div>
         </div>
-          <section className="grid grid-cols-2 lg:grid-cols-3 gap-8 ">
+          <section className="grid grid-cols-2 lg:grid-cols-3 sm:gap-8 ">
             <div className="col-span-3 flex justify-between items-center">
               <h3 className="text-xl font-bold text-gray-900 dark:text-white">Latest News</h3>
             </div>
@@ -830,7 +838,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
                 )) : 'No results'}
               </div>
               <div>
-                <button className="border text-red-600 border-red-600 px-4 py-2 rounded-sm" onClick={() => setShowToast(true)}>
+                <button className="border text-red-600 border-red-600 px-4 py-2 rounded-sm mb-4" onClick={() => setShowToast(true)}>
                   View All
                 </button>
               </div>
@@ -909,27 +917,34 @@ const Newsletter = () => {
   };
 
   return (
-    <section className="bg-[#242424] py-20 mb-8 rounded-lg shadow-lg max-w-[800px] mx-auto">
-      <div className="container mx-auto px-24 text-center">
-        <h2 className="text-xl text-white mb-4">Get the news in front line by subscribe our latest updates</h2>
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto">
+    <section className="bg-[#242424] py-16 px-4 sm:px-8 mb-8 rounded-lg shadow-lg max-w-[800px] mx-auto">
+      <div className="text-center space-y-6">
+        <h2 className="text-white text-lg sm:text-xl font-semibold">
+          Get the news in front line by subscribing to our latest updates
+        </h2>
+
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-full sm:max-w-md mx-auto"
+        >
           <input
             type="email"
             placeholder="Your email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="flex-1 px-4 py-3 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/50 bg-white"
+            className="flex-1 w-full px-4 py-3 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white/50 bg-white"
             required
           />
           <button
             type="submit"
-            className="px-6 py-3 bg-red-600 text-white font-bold rounded-lg hover:bg-red-500 transition-colors"
+            className="px-6 py-3 w-full sm:w-auto bg-red-600 text-white font-bold rounded-lg hover:bg-red-500 transition-colors"
           >
             SUBSCRIBE NOW
           </button>
         </form>
+
         {subscribeSuccess && (
-          <p className="mt-4 text-sm text-white/80">
+          <p className="text-sm text-white/80">
             Thank you for subscribing! We&apos;ll send you the latest updates.
           </p>
         )}
