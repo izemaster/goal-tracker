@@ -1,4 +1,3 @@
-import { X } from "lucide-react";
 import { Montserrat } from "next/font/google";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -348,8 +347,9 @@ const PostModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
-      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-xl w-full">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
+    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button
           onClick={onClose}
           className="text-sm text-red-500 float-right mb-2"
@@ -373,14 +373,16 @@ const PostModal = ({
         </p>
       </div>
     </div>
+    </div>
   );
 };
 
 const NewsModal = ({ isOpen, onClose, news }: { isOpen: boolean, onClose: () => void, news: NewsItem|TrendingNewsItem | null }) => {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
-      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-xl w-full">
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
+    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button onClick={onClose} className="text-sm text-red-500 float-right">Close</button>
         <h2 className="text-2xl font-bold">{news?.title}</h2>
         <p className="text-gray-600 mb-4 py-2">{news?.description}</p>
@@ -388,6 +390,7 @@ const NewsModal = ({ isOpen, onClose, news }: { isOpen: boolean, onClose: () => 
         <img src={news?.imgUrl} alt={news?.title} className="mt-4 w-full h-64 object-cover rounded" />
       </div>
     </div>
+  </div>
   );
 };
 
@@ -403,8 +406,9 @@ const PodcastModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center">
-      <div className="bg-white dark:bg-gray-900 p-6 rounded-lg max-w-md w-full">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm overflow-y-auto">
+    <div className="relative w-full max-w-md mx-auto my-12 px-4">
+      <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto relative">
         <button onClick={onClose} className="text-sm text-red-500 float-right">
           Close
         </button>
@@ -427,6 +431,7 @@ const PodcastModal = ({
           </p>
         )}
       </div>
+    </div>
     </div>
   );
 };
@@ -793,6 +798,7 @@ const MainContent = ({ setShowToast, filterContent }: { setShowToast: React.Disp
                 <FeaturedNewsCard
                     key={item.id}
                     title={item.title}
+                    titleStyle='text-md sm:text-3xl'
                     category={item.category}
                     containerClass="h-full"
                     imgUrl={item.imgUrl || 'https://via.placeholder.com/150'}
